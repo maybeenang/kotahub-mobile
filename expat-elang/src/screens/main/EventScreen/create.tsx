@@ -34,6 +34,7 @@ import ImageSelectionManager, {
   prepareImagesForSubmission,
 } from '../../../components/common/ImageSelectionManager';
 import RichTextEditor from '../../../components/common/RichTextEditor';
+import GooglePlacesInput from '../../../components/common/GooglePlacesInput';
 
 interface EventsCreateScreenProps
   extends NativeStackScreenProps<RootStackParamList, 'EventCreate'> {}
@@ -163,6 +164,7 @@ const EventsCreateScreen = ({navigation}: EventsCreateScreenProps) => {
           keyboardShouldPersistTaps="handled">
           <View style={styles.formContainer}>
             <Text style={styles.screenTitle}>Buat Event Baru</Text>
+
             <FormInput
               control={control}
               name="event_title"
@@ -185,11 +187,13 @@ const EventsCreateScreen = ({navigation}: EventsCreateScreenProps) => {
               placeholder="Pilih Kategori"
               isDisabled={mutation.isPending}
             />
-            
+
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Deskripsi Event *</Text>
               {errors.description && (
-                <Text style={styles.errorText}>{errors.description.message}</Text>
+                <Text style={styles.errorText}>
+                  {errors.description.message}
+                </Text>
               )}
               <Controller
                 control={control}
@@ -238,15 +242,29 @@ const EventsCreateScreen = ({navigation}: EventsCreateScreenProps) => {
               placeholder="Pilih Tanggal & Waktu Selesai"
               mode="datetime"
             />
-            <FormInput
+
+            <Controller
               control={control}
               name="location"
-              label="Lokasi *"
               rules={{required: 'Lokasi event harus diisi'}}
-              error={errors.location?.message}
-              placeholder="Gedung Serbaguna ABC, Jl. Merdeka No. 10"
-              isDisabled={mutation.isPending}
+              render={({field: {onChange, value}}) => (
+                <GooglePlacesInput
+                  label="Lokasi *"
+                  placeholder="Cari lokasi event"
+                  value={value}
+                  error={errors.location?.message}
+                  isDisabled={mutation.isPending}
+                  onPlaceSelect={(data, details) => {
+                    if (details && details.formatted_address) {
+                      onChange(details.formatted_address);
+                    } else if (data && data.description) {
+                      onChange(data.description);
+                    }
+                  }}
+                />
+              )}
             />
+
             <FormInput
               control={control}
               name="max_capacity"

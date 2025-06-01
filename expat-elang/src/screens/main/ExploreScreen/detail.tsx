@@ -29,7 +29,9 @@ const {width} = Dimensions.get('window');
 
 // Helper function to clean HTML tags from text
 const cleanHtmlTags = (text: string): string => {
-  if (!text) return '';
+  if (!text) {
+    return '';
+  }
   return text
     .replace(/<[^>]*>/g, '') // Remove HTML tags
     .replace(/&nbsp;/g, ' ') // Replace &nbsp; with space

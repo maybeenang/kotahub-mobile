@@ -31,6 +31,7 @@ import FormDatePicker from '../../../components/common/FormDatePicker';
 import SubmitButton from '../../../components/common/SubmitButton';
 import FormPriceInput from '../../../components/common/FormPriceInput';
 import RichTextEditor from '../../../components/common/RichTextEditor';
+import GooglePlacesInput from '../../../components/common/GooglePlacesInput';
 import ImageSelectionManager, {
   EnhancedImageAsset,
   prepareImagesForSubmission,
@@ -221,14 +222,79 @@ const RentalsCreateScreen = ({navigation}: RentalsCreateScreenProps) => {
               placeholder="Pilih Tipe (Room/Apartment/House)"
             />
 
-            <FormInput
+            <Controller
               control={control}
               name="address"
-              label="Alamat Lengkap *"
               rules={{required: 'Alamat harus diisi'}}
-              error={errors.address?.message}
-              isDisabled={mutation.isPending}
-              placeholder="Jl. Contoh No. 123, Kelurahan..."
+              render={({field: {onChange, value}}) => (
+                <GooglePlacesInput
+                  label="Alamat Lengkap *"
+                  placeholder="Cari alamat properti"
+                  value={value}
+                  error={errors.address?.message}
+                  isDisabled={mutation.isPending}
+                  onPlaceSelect={(data, details) => {
+                    if (details) {
+                      // Set the full address
+                      onChange(details.formatted_address || data.description);
+                      
+                      // Use the formatted address data from getDetailAddress
+                      if (details.formattedAddress) {
+                        const addressInfo = details.formattedAddress;
+                        
+                        // Update city field - prefer city from formatted data
+                        if (addressInfo.city) {
+                          setValue('city', addressInfo.city);
+                        }
+                        
+                        // Update state field - prefer state from formatted data
+                        if (addressInfo.state) {
+                          setValue('state', addressInfo.state);
+                        }
+                        
+                        // Update zip field if available
+                        if (addressInfo.zip) {
+                          setValue('zip', addressInfo.zip);
+                        }
+                      } else if (details.address_components) {
+                        // Fallback to previous implementation if formattedAddress not available
+                        // Find city (locality or sublocality)
+                        const cityComponent = details.address_components.find(
+                          (component: any) => 
+                            component.types.includes('locality') || 
+                            component.types.includes('administrative_area_level_2')
+                        );
+                        
+                        // Find state/province (administrative_area_level_1)
+                        const stateComponent = details.address_components.find(
+                          (component: any) => 
+                            component.types.includes('administrative_area_level_1')
+                        );
+                        
+                        // Find postal code
+                        const postalComponent = details.address_components.find(
+                          (component: any) => component.types.includes('postal_code')
+                        );
+                        
+                        // Update the city and state fields and make them read-only
+                        if (cityComponent) {
+                          setValue('city', cityComponent.long_name);
+                        }
+                        
+                        if (stateComponent) {
+                          setValue('state', stateComponent.long_name);
+                        }
+                        
+                        if (postalComponent) {
+                          setValue('zip', postalComponent.long_name);
+                        }
+                      }
+                    } else if (data && data.description) {
+                      onChange(data.description);
+                    }
+                  }}
+                />
+              )}
             />
 
             <FormInput
@@ -247,7 +313,7 @@ const RentalsCreateScreen = ({navigation}: RentalsCreateScreenProps) => {
                   label="Kota *"
                   rules={{required: 'Kota harus diisi'}}
                   error={errors.city?.message}
-                  isDisabled={mutation.isPending}
+                  isDisabled={true}
                   placeholder="Jakarta Pusat"
                 />
               </View>
@@ -258,7 +324,7 @@ const RentalsCreateScreen = ({navigation}: RentalsCreateScreenProps) => {
                   label="Provinsi *"
                   rules={{required: 'Provinsi harus diisi'}}
                   error={errors.state?.message}
-                  isDisabled={mutation.isPending}
+                  isDisabled={true}
                   placeholder="DKI Jakarta"
                 />
               </View>
@@ -299,7 +365,9 @@ const RentalsCreateScreen = ({navigation}: RentalsCreateScreenProps) => {
                 )}
               />
               {errors.description?.message && (
-                <Text style={styles.errorText}>{errors.description.message}</Text>
+                <Text style={styles.errorText}>
+                  {errors.description.message}
+                </Text>
               )}
             </View>
 
@@ -378,7 +446,9 @@ const RentalsCreateScreen = ({navigation}: RentalsCreateScreenProps) => {
             </View>
 
             <View style={styles.detailsSection}>
-              <Text style={styles.detailsTitle}>Detail Fasilitas / Ruangan</Text>
+              <Text style={styles.detailsTitle}>
+                Detail Fasilitas / Ruangan
+              </Text>
               {fields.map((field, index) => {
                 const currentTypeDetailsId = watch(
                   `kt_details.${index}.type_details`,
@@ -429,7 +499,9 @@ const RentalsCreateScreen = ({navigation}: RentalsCreateScreenProps) => {
                       error={errors.kt_details?.[index]?.nama_details1?.message}
                       isDisabled={mutation.isPending || !isMainType}
                       placeholder={
-                        isMainType ? 'Contoh: 2' : '(Hanya aktif jika tipe MAIN)'
+                        isMainType
+                          ? 'Contoh: 2'
+                          : '(Hanya aktif jika tipe MAIN)'
                       }
                       keyboardType={isMainType ? 'number-pad' : 'default'}
                     />
@@ -445,7 +517,9 @@ const RentalsCreateScreen = ({navigation}: RentalsCreateScreenProps) => {
                             ? 'Detail unit/nama 2 harus dipilih jika tipe MAIN'
                             : false,
                         }}
-                        error={errors.kt_details?.[index]?.nama_details2?.message}
+                        error={
+                          errors.kt_details?.[index]?.nama_details2?.message
+                        }
                         isDisabled={mutation.isPending}
                         placeholder="Pilih Unit (Bathroom/etc)"
                       />
@@ -639,6 +713,12 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 4,
     marginLeft: 2,
+  },
+  label: {
+    fontSize: 16,
+    fontFamily: 'Roboto-Medium',
+    color: COLORS.textPrimary,
+    marginBottom: 8,
   },
 });
 

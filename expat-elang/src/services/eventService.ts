@@ -241,6 +241,8 @@ export const adminCreateEventApi = (
       }
     });
 
+    console.log('FormData:', formdata);
+
     return apiClient.post(EVENT_CREATE_ENDPOINT, formdata, {
       headers: {'Content-Type': 'multipart/form-data'},
     });

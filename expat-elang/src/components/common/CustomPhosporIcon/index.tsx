@@ -1,5 +1,5 @@
 import Check from 'phosphor-react-native/src/icons/Check';
-
+import User from 'phosphor-react-native/src/icons/User';
 import ArrowLeft from 'phosphor-react-native/src/icons/ArrowLeft';
 import ArrowRight from 'phosphor-react-native/src/icons/ArrowRight';
 import Password from 'phosphor-react-native/src/icons/Password';
@@ -45,17 +45,8 @@ import Faders from 'phosphor-react-native/src/icons/Faders';
 import React, {FC} from 'react';
 import {StyleProp, ViewStyle} from 'react-native';
 
-type IconWeight = 'thin' | 'light' | 'regular' | 'bold' | 'fill' | 'duotone';
-
-interface PhosphorIconProps {
-  color?: string;
-  mirrored?: boolean;
-  size?: string | number;
-  style?: StyleProp<ViewStyle>;
-  weight?: IconWeight;
-}
-
 export const SupportedIconsList = {
+  User,
   Faders,
   Password,
   ChatCircleDots,

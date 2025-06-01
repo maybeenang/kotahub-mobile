@@ -49,8 +49,6 @@ export const fetchJobItemsApi = async (
       params,
     });
 
-    console.log('Response:', response.data);
-
     return response.data;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response) {
@@ -137,20 +135,19 @@ export const fetchJobDetailApi = async (
       params: {id: jobId},
     });
 
-    if (response.data && response.data.status === 200 && response.data.data) {
+    if (response.data && response.data.data) {
       return response.data.data;
-    } else {
-      throw new Error(
-        response.data.message || `Failed to fetch job detail: ${jobId}`,
-      );
     }
+    throw new Error('Error no data found ');
   } catch (error) {
+    console.error('Error fetching job detail:', error);
     if (axios.isAxiosError(error) && error.response) {
       throw new Error(
-        error.response.data?.message || 'Failed to fetch job detail',
+        error.response.data?.data?.message || 'Failed to fetch job detail',
       );
     }
-    throw new Error('Network error or failed to connect');
+
+    throw new Error(error instanceof Error ? error.message : 'Unknown error');
   }
 };
 

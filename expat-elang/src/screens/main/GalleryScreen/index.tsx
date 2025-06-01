@@ -20,6 +20,7 @@ import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../../../navigation/types';
 import LoadingScreen from '../../LoadingScreen';
 import ErrorScreen from '../../ErrorScreen';
+import EmptyScreen from '../../EmptyScreen';
 
 const {width} = Dimensions.get('window');
 const NUM_COLUMNS = 2;
@@ -108,11 +109,7 @@ const GalleryScreen = () => {
         onRefresh={refetch}
         refreshing={isLoading && !!images}
         showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          <View style={styles.centerContainer}>
-            <Text>Galeri masih kosong.</Text>
-          </View>
-        }
+        ListEmptyComponent={<EmptyScreen />}
         onEndReached={loadMore} // Panggil loadMore saat mendekati akhir
         onEndReachedThreshold={0.5} // Trigger 0.5 panjang layar dari akhir
         ListFooterComponent={renderFooter} // Tampilkan loading di bawah

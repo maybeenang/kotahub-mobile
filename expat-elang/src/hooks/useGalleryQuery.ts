@@ -24,8 +24,8 @@ export const useGalleryImages = () => {
     },
     select: data => {
       const allImages: GalleryItemData[] = [];
-      data.pages.forEach(page => {
-        page.data.forEach(img => {
+      data.pages?.forEach(page => {
+        page.data?.forEach(img => {
           allImages.push({
             id: img.id,
             imageUrl: img.img_url,

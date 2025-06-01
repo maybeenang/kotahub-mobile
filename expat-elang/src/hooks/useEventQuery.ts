@@ -156,6 +156,12 @@ export const useEventDetailQuery = (eventId: string, categoryId?: string) => {
         imageUrls: mainEventImages,
         categoryName: data.mainEvent.nama_ref_global,
         slug: data.mainEvent.event_slug,
+        maxCapacity: data.mainEvent.max_capacity ?? null,
+        organizer: {
+          name: data.mainEvent.organizer_name ?? null,
+          email: data.mainEvent.organizer_email ?? null,
+          phone: data.mainEvent.organizer_phone ?? null,
+        },
       };
 
       const recentEventsProcessed: ProcessedEventItem[] = data.recentEvents.map(

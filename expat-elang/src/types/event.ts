@@ -42,9 +42,9 @@ export interface EventItemApi {
   event_start: string;
   event_end: string;
   location: string;
-  organizer_name: string;
-  organizer_email: string;
-  organizer_phone: string;
+  organizer_name: string | null;
+  organizer_email: string | null;
+  organizer_phone: string | null;
   nama_ref_global: string;
   image_feature?: EventImageFeature | null;
   image_lists?: EventImageFeature[] | null; // Array of image objects
@@ -93,6 +93,12 @@ export interface ProcessedEventDetail {
   imageUrls: string[]; // Semua URL gambar
   categoryName: string;
   slug: string;
+  maxCapacity?: string | null; // Optional, bisa null
+  organizer?: {
+    name: string | null;
+    email: string | null;
+    phone: string | null;
+  };
 }
 
 export interface CreateEventPayload {

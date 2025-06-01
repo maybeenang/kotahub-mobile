@@ -21,17 +21,20 @@ export const fetchGalleryImagesApi = async ({
       },
     );
 
-    if (!response.data?.data) {
+    if (!response.data) {
       throw new Error('No data found');
     }
 
     return response.data;
   } catch (error) {
+    console.error('Error fetching gallery:', error);
     if (axios.isAxiosError(error) && error.response) {
+      console.error('Error fetching gallery:', error.response.data);
+
       throw new Error(
         error.response.data?.message || 'Failed to fetch gallery',
       );
     }
-    throw new Error('Network error or failed to connect');
+    throw new Error(error instanceof Error ? error.message : 'Unknown error');
   }
 };

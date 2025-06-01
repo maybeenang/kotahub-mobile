@@ -5,30 +5,31 @@ import {
   StyleSheet,
   SafeAreaView,
   ScrollView,
-  TextInput,
-  TouchableOpacity,
   Platform,
   StatusBar,
   Alert,
-  ActivityIndicator, // Import ActivityIndicator
+  KeyboardAvoidingView,
 } from 'react-native';
+import {NativeStackScreenProps} from '@react-navigation/native-stack';
+import {Controller, SubmitHandler, useForm} from 'react-hook-form';
+
 import COLORS from '../../../constants/colors';
-import {Dropdown} from 'react-native-element-dropdown';
-import {useAllJobOptions} from '../../../hooks/useJobsOptionsQuery'; // Fetches dropdown options
+import {RootStackParamList} from '../../../navigation/types';
 import LoadingScreen from '../../LoadingScreen';
 import ErrorScreen from '../../ErrorScreen';
-import {Controller, SubmitHandler, useForm} from 'react-hook-form';
-import type {UpdateJobPayload} from '../../../types/jobs'; // Payload type (might need adjustment for update) <<< ADJUST PATH
-import DatePicker from 'react-native-date-picker';
-import ErrorLabel from '../../../components/common/ErrorLabel';
 import {useLoadingOverlayStore} from '../../../store/useLoadingOverlayStore';
-import {NativeStackScreenProps} from '@react-navigation/native-stack';
-import {RootStackParamList} from '../../../navigation/types';
 import {
   useJobDetailUnprocessedQuery,
-  useUpdateJobMutation,
+  useJobUpdateMutation,
 } from '../../../hooks/useJobsQuery';
-import Icon from '@react-native-vector-icons/ionicons';
+
+import {useAllJobOptions} from '../../../hooks/useJobsOptionsQuery';
+import {UpdateJobPayload} from '../../../types/jobs';
+import GooglePlacesInput from '../../../components/common/GooglePlacesInput';
+import FormInput from '../../../components/common/FormInput';
+import FormDropdown from '../../../components/common/FormDropdown';
+import FormDatePicker from '../../../components/common/FormDatePicker';
+import SubmitButton from '../../../components/common/SubmitButton';
 
 interface JobsUpdateScreenProps
   extends NativeStackScreenProps<RootStackParamList, 'JobUpdate'> {} // Use 'JobUpdate' route name
@@ -49,26 +50,23 @@ const JobUpdateScreen = ({navigation, route}: JobsUpdateScreenProps) => {
     isLoading: isLoadingDetail,
     error: errorDetail,
     refetch: refetchDetail,
-  } = useJobDetailUnprocessedQuery({
-    jobId: jobId,
-    categoryId: categoryId,
-  });
+  } = useJobDetailUnprocessedQuery(jobId, categoryId);
 
   const {
     control,
     handleSubmit,
     reset,
     formState: {errors, isSubmitting},
+    setValue,
   } = useForm<UpdateJobPayload>();
 
   // --- Placeholder for Update Mutation ---
-  const updateMutation = useUpdateJobMutation();
+  const updateMutation = useJobUpdateMutation();
 
   const {hide, show} = useLoadingOverlayStore();
 
   // --- State for Date Picker ---
   const [date, setDate] = useState(new Date());
-  const [openDatePicker, setOpenDatePicker] = useState(false);
 
   // --- Effect to Populate Form with Detail Data ---
   useEffect(() => {
@@ -159,348 +157,244 @@ const JobUpdateScreen = ({navigation, route}: JobsUpdateScreenProps) => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContentContainer}
-        keyboardShouldPersistTaps="handled">
-        <View style={styles.formContainer}>
-          <Text style={styles.screenTitle}>Edit Lowongan</Text>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={{flex: 1}}>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContentContainer}
+          keyboardShouldPersistTaps="handled">
+          <View style={styles.formContainer}>
+            <Text style={styles.screenTitle}>Edit Lowongan</Text>
 
-          {/* Status Dropdown */}
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Status Publikasi *</Text>
-            <Controller
+            {/* Status Dropdown */}
+            <FormDropdown
               control={control}
               name="status_paid"
+              label="Status Publikasi *"
+              options={paidStatusOptions}
               rules={{required: 'Status publikasi harus dipilih'}}
-              render={({field: {onChange, onBlur, value}}) => (
-                <Dropdown
-                  mode="modal" // Keep modal mode?
-                  style={[
-                    styles.dropdownPlaceholder,
-                    errors.status_paid && styles.inputError,
-                  ]}
-                  data={paidStatusOptions} // No need for 'as any[]' if types are correct
-                  labelField="label"
-                  valueField="value" // Value is '0' or '1'
-                  placeholder="Pilih Status (Free/Paid)"
-                  value={value} // RHF state now holds '0' or '1'
-                  onChange={item => {
-                    onChange(item.value); // Update RHF state with the value ('0' or '1')
-                  }}
-                  onBlur={onBlur}
-                />
-              )}
+              error={errors.status_paid?.message}
+              isDisabled={isSubmitting}
+              placeholder="Pilih Status (Free/Paid)"
             />
-            <ErrorLabel error={errors.status_paid?.message} />
-          </View>
 
-          {/* Company Dropdown */}
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Perusahaan *</Text>
-            <Controller
+            {/* Company Dropdown */}
+            <FormDropdown
               control={control}
               name="id_company"
+              label="Perusahaan *"
+              options={companyOptions as any[]}
               rules={{required: 'Silahkan pilih perusahaan'}}
-              render={({field: {onChange, onBlur, value}}) => (
-                <Dropdown
-                  style={[
-                    styles.dropdownPlaceholder,
-                    errors.id_company && styles.inputError,
-                  ]}
-                  data={companyOptions as any[]} // No need for 'as any[]'
-                  placeholder="Pilih Perusahaan"
-                  labelField="label"
-                  valueField="value"
-                  value={value} // RHF state holds the company ID string
-                  onChange={item => {
-                    onChange(item.value); // Update RHF state with the company ID
-                  }}
-                  onBlur={onBlur}
-                />
-              )}
+              error={errors.id_company?.message}
+              isDisabled={isSubmitting}
+              placeholder="Pilih Perusahaan"
             />
-            <ErrorLabel error={errors.id_company?.message} />
-          </View>
 
-          {/* Jobs Title */}
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Judul Lowongan *</Text>
-            <Controller
+            {/* Jobs Title */}
+            <FormInput
               control={control}
               name="jobs_title"
+              label="Judul Lowongan *"
               rules={{required: 'Judul lowongan harus diisi'}}
-              render={({field: {onChange, onBlur, value}}) => (
-                <TextInput
-                  style={[styles.input, errors.jobs_title && styles.inputError]}
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  placeholder="Contoh: Senior React Native Developer"
-                />
-              )}
+              error={errors.jobs_title?.message}
+              isDisabled={isSubmitting}
+              placeholder="Contoh: Senior React Native Developer"
             />
-            <ErrorLabel error={errors.jobs_title?.message} />
-          </View>
 
-          {/* Jobs Description */}
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Deskripsi Pekerjaan *</Text>
-            <Controller
+            {/* Jobs Description */}
+            <FormInput
               control={control}
               name="jobs_desc"
+              label="Deskripsi Pekerjaan *"
               rules={{required: 'Deskripsi pekerjaan harus diisi'}}
-              render={({field: {onChange, onBlur, value}}) => (
-                <TextInput
-                  style={[
-                    styles.input,
-                    styles.textArea,
-                    errors.jobs_desc && styles.inputError,
-                  ]}
-                  multiline={true}
-                  textAlignVertical="top"
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  placeholder="Jelaskan tanggung jawab, kualifikasi, dll."
-                />
-              )}
+              error={errors.jobs_desc?.message}
+              isDisabled={isSubmitting}
+              placeholder="Jelaskan tanggung jawab, kualifikasi, dll."
+              multiline={true}
+              numberOfLines={5}
             />
-            <ErrorLabel error={errors.jobs_desc?.message} />
-          </View>
 
-          {/* Salary Section */}
-          <View style={styles.salaryRow}>
-            {/* Salary Currency Dropdown */}
-            <View style={[styles.inputGroup, styles.salaryCurrency]}>
-              <Text style={styles.label}>Mata Uang</Text>
-              <Controller
-                control={control}
-                name="salary_currency"
-                // Make it required if salary range is filled? Add custom validation later
-                render={({field: {onChange, onBlur, value}}) => (
-                  <Dropdown
-                    style={[
-                      styles.dropdownPlaceholder,
-                      styles.dropdownSmall,
-                      errors.salary_currency && styles.inputError,
-                    ]} // Use smaller dropdown style
-                    data={currencyOptions}
-                    labelField="label"
-                    valueField="value" // Value is '$' or 'Rp'
-                    placeholder="Pilih"
-                    value={value} // RHF state holds '$' or 'Rp'
-                    onChange={item => onChange(item.value)} // Update with value
-                    onBlur={onBlur}
-                    // renderLeftIcon...
-                  />
-                )}
-              />
-              {/* No separate error label needed if grouped */}
+            {/* Salary Section */}
+            <View style={styles.salaryRow}>
+              {/* Salary Currency Dropdown */}
+              <View style={[styles.inputGroup, styles.salaryCurrency]}>
+                <FormDropdown
+                  control={control}
+                  name="salary_currency"
+                  label="Mata Uang"
+                  options={currencyOptions}
+                  error={errors.salary_currency?.message}
+                  isDisabled={isSubmitting}
+                  placeholder="Pilih Mata Uang"
+                />
+              </View>
+              {/* Salary Range Start */}
+              <View style={[styles.inputGroup, styles.salaryRange]}>
+                <FormInput
+                  control={control}
+                  name="salary_range_start"
+                  label="Gaji Mulai"
+                  rules={{pattern: {value: /^[0-9]*$/, message: 'Hanya angka'}}}
+                  error={errors.salary_range_start?.message}
+                  isDisabled={isSubmitting}
+                  placeholder="Contoh: 5000"
+                  keyboardType="numeric"
+                />
+              </View>
+              {/* Salary Range End */}
+              <View style={[styles.inputGroup, styles.salaryRange]}>
+                <FormInput
+                  control={control}
+                  name="salary_range_end"
+                  label="Gaji Akhir"
+                  rules={{pattern: {value: /^[0-9]*$/, message: 'Hanya angka'}}}
+                  error={errors.salary_range_end?.message}
+                  isDisabled={isSubmitting}
+                  placeholder="Contoh: 7000"
+                  keyboardType="numeric"
+                />
+              </View>
             </View>
-            {/* Salary Range Start */}
-            <View style={[styles.inputGroup, styles.salaryRange]}>
-              <Text style={styles.label}>Gaji Mulai</Text>
-              <Controller
-                control={control}
-                name="salary_range_start"
-                rules={{pattern: {value: /^[0-9]*$/, message: 'Hanya angka'}}}
-                render={({field: {onChange, onBlur, value}}) => (
-                  <TextInput
-                    style={[
-                      styles.input,
-                      errors.salary_range_start && styles.inputError,
-                    ]}
-                    keyboardType="numeric"
-                    value={value}
-                    onChangeText={onChange}
-                    onBlur={onBlur}
-                    placeholder="Contoh: 5000"
-                  />
-                )}
-              />
-            </View>
-            {/* Salary Range End */}
-            <View style={[styles.inputGroup, styles.salaryRange]}>
-              <Text style={styles.label}>Gaji Akhir</Text>
-              <Controller
-                control={control}
-                name="salary_range_end"
-                rules={{pattern: {value: /^[0-9]*$/, message: 'Hanya angka'}}}
-                render={({field: {onChange, onBlur, value}}) => (
-                  <TextInput
-                    style={[
-                      styles.input,
-                      errors.salary_range_end && styles.inputError,
-                    ]}
-                    keyboardType="numeric"
-                    value={value}
-                    onChangeText={onChange}
-                    onBlur={onBlur}
-                    placeholder="Contoh: 7000"
-                  />
-                )}
-              />
-            </View>
-          </View>
-          {/* Combined Salary Error Labels */}
-          <View style={styles.errorRow}>
-            <ErrorLabel error={errors.salary_currency?.message} />
-            <ErrorLabel error={errors.salary_range_start?.message} />
-            <ErrorLabel error={errors.salary_range_end?.message} />
-          </View>
 
-          {/* Jobs Post Exp Date */}
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Tanggal Kadaluarsa *</Text>
-            <Controller
+            {/* Jobs Post Exp Date */}
+            <FormDatePicker
               control={control}
               name="jobs_post_exp_date"
+              label="Tanggal Kadaluarsa *"
               rules={{required: 'Tanggal kadaluarsa harus diisi'}}
-              render={({field: {onChange, value}}) => {
-                // Value is string YYYY-MM-DD
-                return (
-                  <>
-                    <TouchableOpacity
-                      style={[
-                        styles.dropdownPlaceholder,
-                        errors.jobs_post_exp_date && styles.inputError,
-                      ]}
-                      onPress={() => setOpenDatePicker(true)}
-                      activeOpacity={0.7}>
-                      <Text style={styles.dropdownText}>
-                        {value
-                          ? new Date(value + 'T00:00:00').toLocaleDateString(
-                              'id-ID',
-                              {
-                                // Add time part for correct local date parsing
-                                year: 'numeric',
-                                month: 'long',
-                                day: 'numeric',
-                              },
-                            )
-                          : 'Pilih Tanggal'}
-                      </Text>
-                      <Icon
-                        name="calendar-outline"
-                        size={20}
-                        color={COLORS.greyDark}
-                      />
-                    </TouchableOpacity>
-                    <DatePicker
-                      modal
-                      minimumDate={new Date()} // Hanya tanggal ke depan
-                      mode="date"
-                      open={openDatePicker}
-                      date={date} // State lokal untuk picker
-                      onConfirm={_date => {
-                        setOpenDatePicker(false);
-                        setDate(_date); // Update state picker
-                        // Update state RHF dengan format YYYY-MM-DD
-                        onChange(_date.toISOString().split('T')[0]);
-                      }}
-                      onCancel={() => setOpenDatePicker(false)}
-                      locale="id" // Set locale jika perlu
-                      title="Pilih Tanggal Kadaluarsa"
-                      confirmText="Pilih"
-                      cancelText="Batal"
-                    />
-                  </>
-                );
-              }}
+              error={errors.jobs_post_exp_date?.message}
+              isDisabled={isSubmitting}
+              placeholder="Pilih Tanggal"
+              mode="date"
+              minimumDate={new Date()}
             />
-            <ErrorLabel error={errors.jobs_post_exp_date?.message} />
-          </View>
 
-          {/* Location Inputs */}
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Kota Lokasi *</Text>
+            {/* Location - GooglePlacesInput */}
             <Controller
               control={control}
               name="jobs_location_city"
               rules={{required: 'Kota harus diisi'}}
-              render={({field: {onChange, onBlur, value}}) => (
-                <TextInput
-                  style={[
-                    styles.input,
-                    errors.jobs_location_city && styles.inputError,
-                  ]}
-                  placeholder="Contoh: Surabaya"
-                  onBlur={onBlur}
-                  onChangeText={onChange}
+              render={({field: {onChange, value}}) => (
+                <GooglePlacesInput
+                  label="Lokasi Pekerjaan *"
+                  placeholder="Cari lokasi pekerjaan"
                   value={value}
+                  error={errors.jobs_location_city?.message}
+                  isDisabled={isSubmitting}
+                  onPlaceSelect={(data, details) => {
+                    if (details) {
+                      // Use the formatted address data from getDetailAddress
+                      if (details.formattedAddress) {
+                        const addressInfo = details.formattedAddress;
+
+                        // Set city
+                        if (addressInfo.city) {
+                          onChange(addressInfo.city);
+                          // Also update state and country
+                          if (addressInfo.state) {
+                            setValue('jobs_location_state', addressInfo.state);
+                          }
+                          if (addressInfo.country) {
+                            setValue(
+                              'jobs_location_country',
+                              addressInfo.country,
+                            );
+                          } else {
+                            setValue('jobs_location_country', 'Indonesia');
+                          }
+                        } else if (data.description) {
+                          onChange(data.description);
+                        }
+                      } else if (details.address_components) {
+                        // Fallback to previous implementation
+                        const cityComponent = details.address_components.find(
+                          (component: any) =>
+                            component.types.includes('locality') ||
+                            component.types.includes(
+                              'administrative_area_level_2',
+                            ),
+                        );
+
+                        const stateComponent = details.address_components.find(
+                          (component: any) =>
+                            component.types.includes(
+                              'administrative_area_level_1',
+                            ),
+                        );
+
+                        const countryComponent =
+                          details.address_components.find((component: any) =>
+                            component.types.includes('country'),
+                          );
+
+                        if (cityComponent) {
+                          onChange(cityComponent.long_name);
+                        } else if (data.description) {
+                          onChange(data.description);
+                        }
+
+                        if (stateComponent) {
+                          setValue(
+                            'jobs_location_state',
+                            stateComponent.long_name,
+                          );
+                        }
+
+                        if (countryComponent) {
+                          setValue(
+                            'jobs_location_country',
+                            countryComponent.long_name,
+                          );
+                        } else {
+                          setValue('jobs_location_country', 'Indonesia'); // Default to Indonesia
+                        }
+                      }
+                    } else if (data && data.description) {
+                      onChange(data.description);
+                    }
+                  }}
                 />
               )}
             />
-            <ErrorLabel error={errors.jobs_location_city?.message} />
-          </View>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Provinsi Lokasi *</Text>
-            <Controller
+
+            {/* Provinsi - ReadOnly */}
+            <FormInput
               control={control}
               name="jobs_location_state"
+              label="Provinsi Lokasi *"
               rules={{required: 'Provinsi harus diisi'}}
-              render={({field: {onChange, onBlur, value}}) => (
-                <TextInput
-                  style={[
-                    styles.input,
-                    errors.jobs_location_state && styles.inputError,
-                  ]}
-                  placeholder="Contoh: Jawa Timur"
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  value={value}
-                />
-              )}
+              error={errors.jobs_location_state?.message}
+              isDisabled={true}
+              placeholder="Otomatis terisi dari Lokasi Pekerjaan"
             />
-            <ErrorLabel error={errors.jobs_location_state?.message} />
-          </View>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Negara Lokasi *</Text>
-            <Controller
+
+            {/* Negara - ReadOnly */}
+            <FormInput
               control={control}
               name="jobs_location_country"
+              label="Negara Lokasi *"
               rules={{required: 'Negara harus diisi'}}
-              render={({field: {onChange, onBlur, value}}) => (
-                <TextInput
-                  style={[
-                    styles.input,
-                    errors.jobs_location_country && styles.inputError,
-                  ]}
-                  placeholder="Contoh: Indonesia"
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  value={value}
-                />
-              )}
+              error={errors.jobs_location_country?.message}
+              isDisabled={true}
+              placeholder="Otomatis terisi dari Lokasi Pekerjaan"
             />
-            <ErrorLabel error={errors.jobs_location_country?.message} />
-          </View>
 
-          {/* Contact Info Inputs */}
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Telepon Kontak</Text>
-            <Controller
+            {/* Contact Info Inputs */}
+            <FormInput
               control={control}
               name="contact_info_phone"
-              render={({field: {onChange, onBlur, value}}) => (
-                <TextInput
-                  style={styles.input}
-                  placeholder="Contoh: 628123456789"
-                  keyboardType="phone-pad"
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  value={value}
-                />
-              )}
+              label="Telepon Kontak"
+              error={errors.contact_info_phone?.message}
+              isDisabled={isSubmitting}
+              placeholder="Contoh: 628123456789"
+              keyboardType="phone-pad"
             />
-            {/* No error label if not required */}
-          </View>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Email Kontak *</Text>
-            <Controller
+
+            <FormInput
               control={control}
               name="contact_info_email"
+              label="Email Kontak *"
               rules={{
                 required: 'Email kontak harus diisi',
                 pattern: {
@@ -508,61 +402,33 @@ const JobUpdateScreen = ({navigation, route}: JobsUpdateScreenProps) => {
                   message: 'Format email tidak valid',
                 },
               }}
-              render={({field: {onChange, onBlur, value}}) => (
-                <TextInput
-                  style={[
-                    styles.input,
-                    errors.contact_info_email && styles.inputError,
-                  ]}
-                  placeholder="Contoh: hr@perusahaan.com"
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  value={value}
-                />
-              )}
+              error={errors.contact_info_email?.message}
+              isDisabled={isSubmitting}
+              placeholder="Contoh: hr@perusahaan.com"
+              keyboardType="email-address"
+              autoCapitalize="none"
             />
-            <ErrorLabel error={errors.contact_info_email?.message} />
-          </View>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Website Kontak</Text>
-            <Controller
+
+            <FormInput
               control={control}
               name="contact_info_web"
-              render={({field: {onChange, onBlur, value}}) => (
-                <TextInput
-                  style={styles.input}
-                  placeholder="Contoh: https://perusahaan.com/karir"
-                  keyboardType="url"
-                  autoCapitalize="none"
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  value={value}
-                />
-              )}
+              label="Website Kontak"
+              error={errors.contact_info_web?.message}
+              isDisabled={isSubmitting}
+              placeholder="Contoh: https://perusahaan.com/karir"
+              keyboardType="url"
+              autoCapitalize="none"
             />
-            {/* No error label if not required */}
-          </View>
 
-          {/* Submit Button */}
-          <TouchableOpacity
-            style={[
-              styles.submitButton,
-              isSubmitting && styles.submitButtonDisabled,
-            ]} // Style disable saat submit
-            activeOpacity={0.8}
-            onPress={handleSubmit(onSubmit)}
-            disabled={isSubmitting} // Disable tombol saat submitting
-          >
-            {isSubmitting ? (
-              <ActivityIndicator color={COLORS.white} />
-            ) : (
-              <Text style={styles.submitButtonText}>Simpan Perubahan</Text> // Ganti teks tombol
-            )}
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+            {/* Submit Button */}
+            <SubmitButton
+              onPress={handleSubmit(onSubmit)}
+              isLoading={isSubmitting}
+              label="Simpan Perubahan"
+            />
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };

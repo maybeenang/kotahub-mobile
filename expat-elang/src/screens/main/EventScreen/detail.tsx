@@ -19,9 +19,8 @@ import {ProcessedEventItem} from '../../../types/event';
 import EventItemCard from '../../../components/event/EventItemCard';
 import COLORS from '../../../constants/colors';
 import StyledText from '../../../components/common/StyledText';
-import RenderHTML from 'react-native-render-html';
-import {htmlStyles} from '../../../constants/styles';
 import ContentRenderer from '../../../components/common/ContentRenderer';
+import {CustomIcon} from '../../../components/common/CustomPhosporIcon';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'EventDetail'>;
 
@@ -114,6 +113,36 @@ const EventDetailScreen = ({route, navigation}: Props) => {
             <StyledText style={styles.metaText}>
               {mainEvent.dateTimeFormatted}
             </StyledText>
+            {mainEvent.organizer && (
+              <>
+                <StyledText style={styles.metaText}>
+                  Organizer Name :{' '}
+                  {mainEvent.organizer.name || 'Tidak diketahui'}
+                </StyledText>
+
+                <StyledText style={styles.metaText}>
+                  Organizer Email :{' '}
+                  {mainEvent.organizer.email || 'Tidak diketahui'}
+                </StyledText>
+
+                <StyledText style={styles.metaText}>
+                  Organizer Phone :{' '}
+                  {mainEvent.organizer.phone || 'Tidak diketahui'}
+                </StyledText>
+              </>
+            )}
+
+            {mainEvent.maxCapacity && (
+              <>
+                <View
+                  style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+                  <CustomIcon name="User" size={16} />
+                  <StyledText style={styles.metaText}>
+                    {mainEvent.maxCapacity}
+                  </StyledText>
+                </View>
+              </>
+            )}
           </View>
         </View>
 

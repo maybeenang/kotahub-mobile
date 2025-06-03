@@ -1,8 +1,7 @@
-import React, {useEffect, useLayoutEffect, useState} from 'react';
+import React, {useEffect, useLayoutEffect} from 'react';
 import {
   View,
   Text,
-  TextInput,
   StyleSheet,
   SafeAreaView,
   TouchableOpacity,
@@ -12,36 +11,46 @@ import {
 } from 'react-native';
 
 import Icon from '@react-native-vector-icons/ionicons';
+import {useForm, SubmitHandler} from 'react-hook-form';
 
 import COLORS from '../../constants/colors';
 import StyledText from '../../components/common/StyledText';
-import StyledButton from '../../components/common/StyledButton';
 import {useAuthMutations} from '../../hooks/useAuthMutations';
 import {useLoadingOverlayStore} from '../../store/useLoadingOverlayStore';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../../navigation/types';
+import FormInput from '../../components/common/FormInput';
+import SubmitButton from '../../components/common/SubmitButton';
+
+interface ForgotPasswordFormData {
+  email: string;
+}
 
 interface ForgotPasswordScreenProps
   extends NativeStackScreenProps<RootStackParamList, 'ForgotPassword'> {}
 
 const ForgotPasswordScreen = ({navigation}: ForgotPasswordScreenProps) => {
   const {show, hide} = useLoadingOverlayStore();
-
-  const [email, setEmail] = useState('');
   const {forgotPassword, isResettingPassword, forgotPasswordError} =
     useAuthMutations();
 
-  const isValid = email && isResettingPassword === false;
+  const {
+    control,
+    handleSubmit,
+    formState: {errors},
+  } = useForm<ForgotPasswordFormData>({
+    defaultValues: {
+      email: '',
+    },
+    mode: 'onChange',
+  });
 
-  const handleResetPress = async () => {
+  const onSubmit: SubmitHandler<ForgotPasswordFormData> = async data => {
     Keyboard.dismiss();
-    if (!isValid) {
-      return;
-    }
 
     show();
     try {
-      const response = await forgotPassword({email});
+      const response = await forgotPassword({email: data.email});
       if (!response) {
         throw new Error('Failed to send reset password instructions.');
       }
@@ -112,36 +121,30 @@ const ForgotPasswordScreen = ({navigation}: ForgotPasswordScreenProps) => {
 
         {/* --- Form Input --- */}
         <View style={styles.form}>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Email</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Enter your email address"
-              placeholderTextColor={COLORS.greyDark}
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
-          </View>
-
-          <StyledButton
-            onPress={handleResetPress}
-            disabled={!isValid}
-            style={[
-              styles.resetButton,
-              {
-                backgroundColor: isValid
-                  ? COLORS.primary
-                  : COLORS.primaryDisabled,
+          <FormInput
+            control={control}
+            name="email"
+            label="Email"
+            rules={{
+              required: 'Email is required',
+              pattern: {
+                value: /\S+@\S+\.\S+/,
+                message: 'Please enter a valid email',
               },
-            ]}
-            activeOpacity={0.8}>
-            <StyledText style={styles.resetButtonText} weight="medium">
-              Reset Password
-            </StyledText>
-          </StyledButton>
+            }}
+            error={errors.email?.message}
+            isDisabled={isResettingPassword}
+            placeholder="Enter your email address"
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+
+          <SubmitButton
+            onPress={handleSubmit(onSubmit)}
+            isLoading={isResettingPassword}
+            label="Reset Password"
+          />
 
           <View style={styles.loginContainer}>
             <Text style={styles.loginText}>Remember your password?</Text>
@@ -193,34 +196,6 @@ const styles = StyleSheet.create({
   },
   form: {
     width: '100%',
-  },
-  inputGroup: {
-    marginBottom: 20,
-    width: '100%',
-  },
-  label: {
-    fontFamily: 'Roboto-Medium',
-    fontSize: 16,
-    color: COLORS.textPrimary,
-    marginBottom: 8,
-    alignSelf: 'flex-start',
-  },
-  input: {
-    fontSize: 16,
-    backgroundColor: COLORS.white,
-    height: 55,
-    borderRadius: 8,
-    paddingHorizontal: 15,
-    borderWidth: 1,
-    borderColor: COLORS.greyMedium,
-    color: COLORS.textPrimary,
-  },
-  resetButton: {
-    marginTop: 20,
-  },
-  resetButtonText: {
-    fontSize: 16,
-    color: COLORS.white,
   },
   loginContainer: {
     flexDirection: 'row',

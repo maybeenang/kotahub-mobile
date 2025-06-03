@@ -155,7 +155,7 @@ const GooglePlacesInput: React.FC<GooglePlacesInputProps> = ({
           }}
           onPress={(data, details = null) => handleSelection(data, details)}
           query={{
-            key: 'AIzaSyCPipv6QcL3CmqDtjuVTe-s4SB-W_e8fiA',
+            key: '',
             language: 'en',
           }}
           enablePoweredByContainer={false}

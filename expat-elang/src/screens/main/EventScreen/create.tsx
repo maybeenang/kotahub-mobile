@@ -34,7 +34,7 @@ import ImageSelectionManager, {
   prepareImagesForSubmission,
 } from '../../../components/common/ImageSelectionManager';
 import RichTextEditor from '../../../components/common/RichTextEditor';
-import GooglePlacesInput from '../../../components/common/GooglePlacesInput';
+import NominatimPlacesInput from '../../../components/common/NominatimPlacesInput';
 
 interface EventsCreateScreenProps
   extends NativeStackScreenProps<RootStackParamList, 'EventCreate'> {}
@@ -242,23 +242,26 @@ const EventsCreateScreen = ({navigation}: EventsCreateScreenProps) => {
               placeholder="Pilih Tanggal & Waktu Selesai"
               mode="datetime"
             />
-
             <Controller
-              control={control}
-              name="location"
+              control={control} // Dari useForm()
+              name="location" // Nama field di form Anda
               rules={{required: 'Lokasi event harus diisi'}}
-              render={({field: {onChange, value}}) => (
-                <GooglePlacesInput
+              render={(
+                {field: {onChange, value}, fieldState: {error: fieldError}}, // Menggunakan fieldState.error
+              ) => (
+                <NominatimPlacesInput
                   label="Lokasi *"
                   placeholder="Cari lokasi event"
-                  value={value}
-                  error={errors.location?.message}
+                  value={value || ''}
+                  error={fieldError?.message || errors.location?.message}
                   isDisabled={mutation.isPending}
                   onPlaceSelect={(data, details) => {
                     if (details && details.formatted_address) {
                       onChange(details.formatted_address);
                     } else if (data && data.description) {
                       onChange(data.description);
+                    } else if (data && data.description === '') {
+                      onChange('');
                     }
                   }}
                 />

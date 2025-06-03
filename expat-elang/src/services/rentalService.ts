@@ -192,8 +192,7 @@ export const descExpandable = (desc: string, imgLenght): boolean => {
     return false; // Tidak ada deskripsi, tidak perlu expandable
   }
   const descLength = desc.length;
-  const descWordCount = desc?.split(' ').length;
-  return descLength > 150 || descWordCount > 30 || imgLenght - 1 > 0;
+  return descLength > 150 || imgLenght - 1 > 0;
 };
 
 /**
@@ -348,4 +347,40 @@ export const updateRental = async (
     },
   );
   return response.data;
+};
+
+export const getImageRentalThumbnail = (item: RentalItemApi): string | null => {
+  // check if image_feature is not null
+  if (item.image_feature) {
+    return item.image_feature.img_url;
+  }
+
+  if (item.image_lists && item.image_lists.length > 0) {
+    const image = item.image_lists[0];
+
+    if (typeof image === 'object' && image.img_url) {
+      return image.img_url;
+    }
+  }
+
+  return null;
+};
+
+export const getIsMineRental = (item: RentalItemApi): boolean => {
+  const {isLoggedIn, userSession} = useAuthStore.getState();
+  if (!isLoggedIn) {
+    return false; // Tidak bisa jadi milik jika tidak login
+  }
+
+  if (!isLoggedIn || !userSession?.id) {
+    return false; // Tidak bisa jadi milik jika tidak login atau user ID tidak ada
+  }
+
+  // check if role is SUPERADMIN
+  if (userSession.role === 'SUPERADMIN') {
+    return true; // SUPERADMIN bisa mengelola semua rental
+  }
+
+  // check if user_id is the same as item.user_id
+  return item.id_users === userSession.id;
 };

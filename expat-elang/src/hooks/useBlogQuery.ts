@@ -56,15 +56,13 @@ export const useBlogPostsInfinite = (category?: string) => {
   });
 };
 
-export const blogCategoriesQueryKey = ['blogCategories'];
+export const ALL_BLOG_CATEGORY_PLACEHOLDER: BlogCategory = {
+  id: 'all',
+  name: 'Semua Kategori',
+};
 
 // --- Hook untuk Fetch Kategori ---
 export const useBlogCategoriesQuery = () => {
-  const ALL_CATEGORY_PLACEHOLDER: BlogCategory = {
-    id: 'all',
-    name: 'Semua Kategori',
-  };
-
   return useQuery<BlogCategory[], Error, BlogCategory[]>({
     queryKey: queryKeys.blogKeys.categories(),
     queryFn: fetchBlogCategoriesApi,
@@ -75,15 +73,10 @@ export const useBlogCategoriesQuery = () => {
         ...item,
         name: item.name.replace(/[\n\r]/g, ''),
       }));
-      return [ALL_CATEGORY_PLACEHOLDER, ...data];
+      return [ALL_BLOG_CATEGORY_PLACEHOLDER, ...data];
     },
   });
 };
-
-export const blogPostDetailQueryKey = (slug: string) => [
-  'blogPostDetail',
-  slug,
-];
 
 // Hook sekarang mengembalikan ProcessedBlogDetailData
 export const useBlogPostDetail = (slug: string) => {

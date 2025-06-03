@@ -126,13 +126,19 @@ export const fetchJobDetailApi = async (
   try {
     const isLoggedIn = useAuthStore.getState().isLoggedIn;
     let endpoint = JOBS_ENDPOINT;
+    const params = {
+      id: jobId,
+    };
 
     if (categoryId === MY_JOBS_CATEGORY.id && isLoggedIn) {
       endpoint = JOBS_ADMIN_ENDPOINT;
     }
 
+    console.log('endpoint', endpoint);
+    console.log('params', params);
+
     const response = await apiClient.get<JobDetailApiResponse>(endpoint, {
-      params: {id: jobId},
+      params,
     });
 
     if (response.data && response.data.data) {
@@ -140,8 +146,8 @@ export const fetchJobDetailApi = async (
     }
     throw new Error('Error no data found ');
   } catch (error) {
-    console.error('Error fetching job detail:', error);
     if (axios.isAxiosError(error) && error.response) {
+      console.error('Axios error response:', error.response.config);
       throw new Error(
         error.response.data?.data?.message || 'Failed to fetch job detail',
       );

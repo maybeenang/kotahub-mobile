@@ -25,11 +25,11 @@ import {
 
 import {useAllJobOptions} from '../../../hooks/useJobsOptionsQuery';
 import {UpdateJobPayload} from '../../../types/jobs';
-import GooglePlacesInput from '../../../components/common/GooglePlacesInput';
 import FormInput from '../../../components/common/FormInput';
 import FormDropdown from '../../../components/common/FormDropdown';
 import FormDatePicker from '../../../components/common/FormDatePicker';
 import SubmitButton from '../../../components/common/SubmitButton';
+import NominatimPlacesInput from '../../../components/common/NominatimPlacesInput';
 
 interface JobsUpdateScreenProps
   extends NativeStackScreenProps<RootStackParamList, 'JobUpdate'> {} // Use 'JobUpdate' route name
@@ -66,7 +66,7 @@ const JobUpdateScreen = ({navigation, route}: JobsUpdateScreenProps) => {
   const {hide, show} = useLoadingOverlayStore();
 
   // --- State for Date Picker ---
-  const [date, setDate] = useState(new Date());
+  const [_, setDate] = useState(new Date());
 
   // --- Effect to Populate Form with Detail Data ---
   useEffect(() => {
@@ -270,13 +270,12 @@ const JobUpdateScreen = ({navigation, route}: JobsUpdateScreenProps) => {
               minimumDate={new Date()}
             />
 
-            {/* Location - GooglePlacesInput */}
             <Controller
               control={control}
               name="jobs_location_city"
               rules={{required: 'Kota harus diisi'}}
               render={({field: {onChange, value}}) => (
-                <GooglePlacesInput
+                <NominatimPlacesInput
                   label="Lokasi Pekerjaan *"
                   placeholder="Cari lokasi pekerjaan"
                   value={value}
@@ -365,8 +364,7 @@ const JobUpdateScreen = ({navigation, route}: JobsUpdateScreenProps) => {
               label="Provinsi Lokasi *"
               rules={{required: 'Provinsi harus diisi'}}
               error={errors.jobs_location_state?.message}
-              isDisabled={true}
-              placeholder="Otomatis terisi dari Lokasi Pekerjaan"
+              isDisabled={updateMutation.isPending}
             />
 
             {/* Negara - ReadOnly */}
@@ -376,8 +374,7 @@ const JobUpdateScreen = ({navigation, route}: JobsUpdateScreenProps) => {
               label="Negara Lokasi *"
               rules={{required: 'Negara harus diisi'}}
               error={errors.jobs_location_country?.message}
-              isDisabled={true}
-              placeholder="Otomatis terisi dari Lokasi Pekerjaan"
+              isDisabled={updateMutation.isPending}
             />
 
             {/* Contact Info Inputs */}

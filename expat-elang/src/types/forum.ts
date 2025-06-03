@@ -147,4 +147,9 @@ export interface UpdateForumPayload extends CreateForumPayload {
 export interface ForumReplyPayload {
   id_forum: string;
   reply_content: string;
+  images?: {
+    uri: string;
+    type: string;
+    name: string;
+  }[];
 }

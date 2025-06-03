@@ -5,51 +5,52 @@ import {
   StyleSheet,
   SafeAreaView,
   ScrollView,
-  TextInput,
   TouchableOpacity,
   Platform,
   StatusBar,
   Alert,
-  ActivityIndicator,
   KeyboardAvoidingView,
 } from 'react-native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {
-  Controller,
   SubmitHandler,
   useForm,
   useFieldArray,
+  Controller,
 } from 'react-hook-form';
-import {Dropdown} from 'react-native-element-dropdown';
-import DatePicker from 'react-native-date-picker';
-import Icon from '@react-native-vector-icons/ionicons';
 import {format, parseISO, isValid} from 'date-fns';
+import Icon from '@react-native-vector-icons/ionicons';
 
 // --- Imports ---
 import COLORS from '../../../constants/colors';
 import {RootStackParamList} from '../../../navigation/types';
-import ErrorLabel from '../../../components/common/ErrorLabel';
 import LoadingScreen from '../../LoadingScreen';
 import ErrorScreen from '../../ErrorScreen';
 import {useLoadingOverlayStore} from '../../../store/useLoadingOverlayStore';
-import {useAllRentalOptions} from '../../../hooks/useRentalOptionQuery'; // Your options hook
+import {useAllRentalOptions} from '../../../hooks/useRentalOptionQuery';
 import {
   useRentalDetailUnprocessedQuery,
-  useRentalUpdateMutation, // Your detail query hook
-} from '../../../hooks/useRentalQuery'; // Your rental query hooks
+  useRentalUpdateMutation,
+} from '../../../hooks/useRentalQuery';
 import {UpdateRentalFormData} from '../../../types/rental';
+
+// --- Reusable Components ---
+import FormInput from '../../../components/common/FormInput';
+import FormDropdown from '../../../components/common/FormDropdown';
+import FormDatePicker from '../../../components/common/FormDatePicker';
+import SubmitButton from '../../../components/common/SubmitButton';
 import FormPriceInput from '../../../components/common/FormPriceInput';
 import RichTextEditor from '../../../components/common/RichTextEditor';
-import GooglePlacesInput from '../../../components/common/GooglePlacesInput';
 import ImageSelectionManager, {
   EnhancedImageAsset,
   ExistingImageType,
   prepareImagesForSubmission,
 } from '../../../components/common/ImageSelectionManager';
+import NominatimPlacesInput from '../../../components/common/NominatimPlacesInput';
 
 // --- Props ---
 interface RentalsUpdateScreenProps
-  extends NativeStackScreenProps<RootStackParamList, 'RentalUpdate'> {} // Adjust route name if needed
+  extends NativeStackScreenProps<RootStackParamList, 'RentalUpdate'> {}
 
 const RentalsUpdateScreen = ({navigation, route}: RentalsUpdateScreenProps) => {
   const {rentalId} = route.params;
@@ -80,8 +81,6 @@ const RentalsUpdateScreen = ({navigation, route}: RentalsUpdateScreenProps) => {
   const [enhancedImages, setEnhancedImages] = useState<EnhancedImageAsset[]>(
     [],
   );
-  const [openDatePicker, setOpenDatePicker] = useState(false);
-  const [availabilityDate, setAvailabilityDate] = useState(new Date());
 
   // --- React Hook Form Setup ---
   const {
@@ -141,9 +140,10 @@ const RentalsUpdateScreen = ({navigation, route}: RentalsUpdateScreenProps) => {
       });
 
       // --- Format other fields for the form ---
-      const parsedAvailability = parseISO(rentalData.rent_availability);
-      if (isValid(parsedAvailability)) {
-        setAvailabilityDate(parsedAvailability);
+      //
+      let parsedAvailability;
+      if (rentalData.rent_availability) {
+        parsedAvailability = parseISO(rentalData?.rent_availability);
       }
 
       // Find option values based on API strings (case-insensitive for safety)
@@ -176,7 +176,8 @@ const RentalsUpdateScreen = ({navigation, route}: RentalsUpdateScreenProps) => {
         zip: rentalData.rent_zip,
         description: rentalData.rent_descriptions,
         availability: isValid(parsedAvailability)
-          ? format(parsedAvailability, 'yyyy-MM-dd')
+          ? // @ts-ignore
+            format(parsedAvailability, 'yyyy-MM-dd')
           : '',
         price: rentalData.rent_price_number ?? '', // Already a string in API
         stay_min: rentalData.rent_stay_min_number ?? '',
@@ -226,8 +227,18 @@ const RentalsUpdateScreen = ({navigation, route}: RentalsUpdateScreenProps) => {
 
       if (formattedKtDetails.length > 0) {
         replace(formattedKtDetails);
-      } else if (fields.length > 0) {
-        replace([]);
+      } else if (
+        !isLoadingDetail &&
+        !isLoadingOptions &&
+        fields.length === 0
+      ) {
+        // If loading is finished, data is null/empty, and form is empty, add one default
+        append({
+          type_details: '',
+          nama_details1: '',
+          nama_details2: '',
+          desc: '',
+        });
       }
     } else if (!isLoadingDetail && !isLoadingOptions && fields.length === 0) {
       // If loading is finished, data is null/empty, and form is empty, add one default
@@ -348,690 +359,409 @@ const RentalsUpdateScreen = ({navigation, route}: RentalsUpdateScreenProps) => {
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{flex: 1}}>
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContentContainer}
-        keyboardShouldPersistTaps="handled">
-        <View style={styles.formContainer}>
-          <Text style={styles.screenTitle}>Edit Rental</Text>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContentContainer}
+          keyboardShouldPersistTaps="handled">
+          <View style={styles.formContainer}>
+            <Text style={styles.screenTitle}>Edit Rental</Text>
 
-          {/* --- Standard Fields --- */}
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Judul/Nama Properti *</Text>
-            <Controller
+            {/* --- Standard Fields --- */}
+            <FormInput
               control={control}
               name="title"
+              label="Judul/Nama Properti *"
               rules={{required: 'Judul properti harus diisi'}}
-              render={({field: {onChange, onBlur, value}}) => (
-                <TextInput
-                  style={[
-                    styles.input,
-                    updateMutation.isPending && styles.disabledInput,
-                  ]}
-                  placeholder="Contoh: Kost Eksklusif Mawar"
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  editable={!updateMutation.isPending}
-                />
-              )}
+              error={errors.title?.message}
+              isDisabled={updateMutation.isPending}
+              placeholder="Contoh: Kost Eksklusif Mawar"
             />
-            <ErrorLabel error={errors.title?.message} />
-          </View>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Status Pembayaran *</Text>
-            <Controller
+
+            <FormDropdown
               control={control}
               name="status_paid"
+              label="Status Pembayaran *"
+              options={paidOptions}
               rules={{required: 'Status pembayaran harus dipilih'}}
-              render={({field: {onChange, onBlur, value}}) => (
-                <Dropdown
-                  mode="modal"
-                  style={[
-                    styles.dropdownPlaceholder,
-                    updateMutation.isPending && styles.disabledInput,
-                  ]}
-                  data={paidOptions}
-                  labelField="label"
-                  valueField="value"
-                  placeholder="Pilih Status"
-                  value={value || null}
-                  onChange={item => onChange(item.value)}
-                  onBlur={onBlur}
-                  disable={updateMutation.isPending}
-                />
-              )}
+              error={errors.status_paid?.message}
+              isDisabled={updateMutation.isPending}
+              placeholder="Pilih Status Pembayaran"
             />
-            <ErrorLabel error={errors.status_paid?.message} />
-          </View>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Tipe Properti *</Text>
-            <Controller
+
+            <FormDropdown
               control={control}
               name="type"
+              label="Tipe Properti *"
+              options={typeOptions}
               rules={{required: 'Tipe properti harus dipilih'}}
-              render={({field: {onChange, onBlur, value}}) => (
-                <Dropdown
-                  mode="modal"
-                  style={[
-                    styles.dropdownPlaceholder,
-                    updateMutation.isPending && styles.disabledInput,
-                  ]}
-                  data={typeOptions}
-                  labelField="label"
-                  valueField="value"
-                  placeholder="Pilih Tipe"
-                  value={value || null}
-                  onChange={item => onChange(item.value)}
-                  onBlur={onBlur}
-                  disable={updateMutation.isPending}
-                />
-              )}
+              error={errors.type?.message}
+              isDisabled={updateMutation.isPending}
+              placeholder="Pilih Tipe Properti"
             />
-            <ErrorLabel error={errors.type?.message} />
-          </View>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Alamat Lengkap *</Text>
+
+            {/* --- Location Fields --- */}
             <Controller
               control={control}
               name="address"
               rules={{required: 'Alamat harus diisi'}}
               render={({field: {onChange, value}}) => (
-                <GooglePlacesInput
-                  label=""
-                  placeholder="Cari alamat properti"
-                  value={value}
-                  error={errors.address?.message}
-                  isDisabled={updateMutation.isPending}
-                  onPlaceSelect={(data, details) => {
-                    if (details) {
-                      // Set the full address
-                      onChange(details.formatted_address || data.description);
-                      
-                      // Use the formatted address data from getDetailAddress
-                      if (details.formattedAddress) {
-                        const addressInfo = details.formattedAddress;
-                        
-                        // Update city field - prefer city from formatted data
-                        if (addressInfo.city) {
-                          setValue('city', addressInfo.city);
-                        }
-                        
-                        // Update state field - prefer state from formatted data
-                        if (addressInfo.state) {
-                          setValue('state', addressInfo.state);
-                        }
-                        
-                        // Update zip field if available
-                        if (addressInfo.zip) {
-                          setValue('zip', addressInfo.zip);
-                        }
-                      } else if (details.address_components) {
-                        // Fallback to previous implementation if formattedAddress not available
-                        // Find city (locality or sublocality)
-                        const cityComponent = details.address_components.find(
-                          (component: any) => 
-                            component.types.includes('locality') || 
-                            component.types.includes('administrative_area_level_2')
-                        );
-                        
-                        // Find state/province (administrative_area_level_1)
-                        const stateComponent = details.address_components.find(
-                          (component: any) => 
-                            component.types.includes('administrative_area_level_1')
-                        );
-                        
-                        // Find postal code
-                        const postalComponent = details.address_components.find(
-                          (component: any) => component.types.includes('postal_code')
-                        );
-                        
-                        // Update the city and state fields and make them read-only
-                        if (cityComponent) {
-                          setValue('city', cityComponent.long_name);
-                        }
-                        
-                        if (stateComponent) {
-                          setValue('state', stateComponent.long_name);
-                        }
-                        
-                        if (postalComponent) {
-                          setValue('zip', postalComponent.long_name);
-                        }
-                      }
-                    } else if (data && data.description) {
-                      onChange(data.description);
-                    }
-                  }}
-                />
-              )}
-            />
-            <ErrorLabel error={errors.address?.message} />
-          </View>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Alamat Tambahan (Opsional)</Text>
-            <Controller
-              control={control}
-              name="address2"
-              render={({field: {onChange, onBlur, value}}) => (
-                <TextInput
-                  style={[
-                    styles.input,
-                    updateMutation.isPending && styles.disabledInput,
-                  ]}
-                  placeholder="Contoh: Blok C"
-                  value={value ?? ''}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  editable={!updateMutation.isPending}
-                />
-              )}
-            />
-          </View>
-          <View style={styles.addressRow}>
-            <View style={[styles.inputGroup, styles.addressCity]}>
-              <Text style={styles.label}>Kota *</Text>
-              <Controller
-                control={control}
-                name="city"
-                rules={{required: 'Kota harus diisi'}}
-                render={({field: {onChange, onBlur, value}}) => (
-                  <TextInput
-                    style={[
-                      styles.input,
-                      updateMutation.isPending && styles.disabledInput,
-                      {backgroundColor: COLORS.greyLight}
-                    ]}
-                    placeholder="Kota"
-                    value={value}
-                    onChangeText={onChange}
-                    onBlur={onBlur}
-                    editable={false}
-                  />
-                )}
-              />
-              <ErrorLabel error={errors.city?.message} />
-            </View>
-            <View style={[styles.inputGroup, styles.addressState]}>
-              <Text style={styles.label}>Provinsi *</Text>
-              <Controller
-                control={control}
-                name="state"
-                rules={{required: 'Provinsi harus diisi'}}
-                render={({field: {onChange, onBlur, value}}) => (
-                  <TextInput
-                    style={[
-                      styles.input,
-                      updateMutation.isPending && styles.disabledInput,
-                      {backgroundColor: COLORS.greyLight}
-                    ]}
-                    placeholder="Provinsi"
-                    value={value}
-                    onChangeText={onChange}
-                    onBlur={onBlur}
-                    editable={false}
-                  />
-                )}
-              />
-              <ErrorLabel error={errors.state?.message} />
-            </View>
-            <View style={[styles.inputGroup, styles.addressZip]}>
-              <Text style={styles.label}>Kode Pos *</Text>
-              <Controller
-                control={control}
-                name="zip"
-                rules={{
-                  required: 'Kode pos harus diisi',
-                  pattern: {value: /^\d{5}$/, message: 'Kode pos 5 digit'},
-                }}
-                render={({field: {onChange, onBlur, value}}) => (
-                  <TextInput
-                    style={[
-                      styles.input,
-                      updateMutation.isPending && styles.disabledInput,
-                    ]}
-                    placeholder="12345"
-                    keyboardType="number-pad"
-                    maxLength={5}
-                    value={value}
-                    onChangeText={onChange}
-                    onBlur={onBlur}
-                    editable={!updateMutation.isPending}
-                  />
-                )}
-              />
-              <ErrorLabel error={errors.zip?.message} />
-            </View>
-          </View>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Deskripsi Properti *</Text>
-            <Controller
-              control={control}
-              name="description"
-              rules={{required: 'Deskripsi properti harus diisi'}}
-              render={({field: {onChange, value}}) => (
-                <RichTextEditor
-                  initialContent={rentalData.rent_descriptions || ''}
-                  onContentChange={onChange}
-                  editorHeight={250}
-                  disabled={updateMutation.isPending}
-                />
-              )}
-            />
-            <ErrorLabel error={errors.description?.message} />
-          </View>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Tersedia Mulai Tanggal *</Text>
-            <Controller
-              control={control}
-              name="availability"
-              rules={{required: 'Tanggal ketersediaan harus diisi'}}
-              render={({field: {onChange, value}}) => (
                 <>
-                  <TouchableOpacity
-                    style={[
-                      styles.dropdownPlaceholder,
-                      updateMutation.isPending && styles.disabledInput,
-                    ]}
-                    onPress={() =>
-                      !updateMutation.isPending && setOpenDatePicker(true)
-                    }
-                    activeOpacity={0.7}
-                    disabled={updateMutation.isPending}>
-                    <Text style={styles.dropdownText}>
-                      {value && isValid(parseISO(value))
-                        ? format(parseISO(value), 'dd MMM yyyy')
-                        : 'Pilih Tanggal'}
-                    </Text>
-                    <Icon
-                      name="calendar-outline"
-                      size={20}
-                      color={COLORS.greyDark}
-                    />
-                  </TouchableOpacity>
-                  <DatePicker
-                    modal
-                    mode="date"
-                    open={openDatePicker}
-                    date={availabilityDate}
-                    onConfirm={_date => {
-                      setOpenDatePicker(false);
-                      setAvailabilityDate(_date);
-                      onChange(formatSimpleDateForAPI(_date));
+                  <NominatimPlacesInput
+                    label="Alamat Lengkap *"
+                    placeholder="Cari alamat properti"
+                    value={value}
+                    error={errors.address?.message}
+                    isDisabled={updateMutation.isPending}
+                    onPlaceSelect={(data, details) => {
+                      if (details) {
+                        // Set the full address
+                        onChange(details.formatted_address || data.description);
+
+                        // Use the formatted address data from getDetailAddress
+                        if (details.formattedAddress) {
+                          const addressInfo = details.formattedAddress;
+
+                          // Update city field - prefer city from formatted data
+                          if (addressInfo.city) {
+                            setValue('city', addressInfo.city);
+                          }
+
+                          // Update state field - prefer state from formatted data
+                          if (addressInfo.state) {
+                            setValue('state', addressInfo.state);
+                          }
+
+                          // Update zip field if available
+                          if (addressInfo.zip) {
+                            setValue('zip', addressInfo.zip);
+                          }
+                        }
+                        
+                        trigger(['city', 'state']);
+                      }
                     }}
-                    onCancel={() => setOpenDatePicker(false)}
-                    title="Pilih Tanggal Tersedia"
-                    confirmText="Konfirmasi"
-                    cancelText="Batal"
-                    minimumDate={new Date()}
                   />
                 </>
               )}
             />
-            <ErrorLabel error={errors.availability?.message} />
-          </View>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Harga Sewa (per satuan waktu) *</Text>
-            <Controller
+
+            <FormInput
+              control={control}
+              name="address2"
+              label="Alamat Tambahan (Opsional)"
+              error={errors.address2?.message}
+              isDisabled={updateMutation.isPending}
+              placeholder="Unit/Lantai/Blok/dll"
+            />
+
+            <View style={styles.addressRow}>
+              <View style={[styles.inputGroup, styles.addressCity]}>
+                <FormInput
+                  control={control}
+                  name="city"
+                  label="Kota *"
+                  rules={{required: 'Kota harus diisi'}}
+                  error={errors.city?.message}
+                  isDisabled={updateMutation.isPending}
+                  placeholder="Jakarta Pusat"
+                />
+              </View>
+              <View style={[styles.inputGroup, styles.addressState]}>
+                <FormInput
+                  control={control}
+                  name="state"
+                  label="Provinsi *"
+                  rules={{required: 'Provinsi harus diisi'}}
+                  error={errors.state?.message}
+                  isDisabled={updateMutation.isPending}
+                  placeholder="DKI Jakarta"
+                />
+              </View>
+              <View style={[styles.inputGroup, styles.addressZip]}>
+                <FormInput
+                  control={control}
+                  name="zip"
+                  label="Kode Pos *"
+                  rules={{
+                    required: 'Kode pos harus diisi',
+                    pattern: {
+                      value: /^\d{5}$/,
+                      message: 'Kode pos harus 5 digit angka',
+                    },
+                  }}
+                  error={errors.zip?.message}
+                  isDisabled={updateMutation.isPending}
+                  placeholder="12345"
+                  keyboardType="number-pad"
+                  maxLength={5}
+                />
+              </View>
+            </View>
+
+            {/* --- Description (Rich Text) --- */}
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Deskripsi Properti *</Text>
+              <Controller
+                control={control}
+                name="description"
+                rules={{required: 'Deskripsi properti harus diisi'}}
+                render={({field: {onChange}}) => (
+                  <RichTextEditor
+                    initialContent={rentalData.rent_descriptions || ''}
+                    onContentChange={onChange}
+                    editorHeight={250}
+                    disabled={updateMutation.isPending}
+                  />
+                )}
+              />
+              {errors.description?.message && (
+                <Text style={styles.errorText}>
+                  {errors.description.message}
+                </Text>
+              )}
+            </View>
+
+            <FormDatePicker
+              control={control}
+              name="availability"
+              label="Tersedia Mulai Tanggal *"
+              rules={{required: 'Tanggal ketersediaan harus diisi'}}
+              error={errors.availability?.message}
+              isDisabled={updateMutation.isPending}
+              placeholder="Pilih Tanggal"
+              mode="date"
+              minimumDate={new Date()}
+            />
+
+            <FormPriceInput
               control={control}
               name="price"
+              label="Harga Sewa (per satuan waktu) *"
               rules={{
                 required: 'Harga sewa harus diisi',
                 pattern: {value: /^\d+$/, message: 'Harga harus angka'},
               }}
-              render={({field: {onChange, onBlur, value}}) => (
-                <FormPriceInput
-                  control={control}
-                  name="price"
-                  label=""
-                  rules={{
-                    required: 'Harga sewa harus diisi',
-                    pattern: {value: /^\d+$/, message: 'Harga harus angka'},
-                  }}
-                  error={errors.price?.message}
-                  isDisabled={updateMutation.isPending}
-                  placeholder="500000"
-                />
-              )}
+              error={errors.price?.message}
+              isDisabled={updateMutation.isPending}
+              placeholder="500000"
             />
-            <ErrorLabel error={errors.price?.message} />
-          </View>
-          <View style={styles.stayRow}>
-            <View style={[styles.inputGroup, styles.stayDuration]}>
-              <Text style={styles.label}>Min. Sewa *</Text>
-              <Controller
-                control={control}
-                name="stay_min"
-                rules={{
-                  required: 'Min. sewa harus diisi',
-                  pattern: {value: /^[1-9]\d*$/, message: 'Harus angka > 0'},
-                }}
-                render={({field: {onChange, onBlur, value}}) => (
-                  <TextInput
-                    style={[
-                      styles.input,
-                      updateMutation.isPending && styles.disabledInput,
-                    ]}
-                    placeholder="1"
-                    keyboardType="number-pad"
-                    value={value}
-                    onChangeText={onChange}
-                    onBlur={onBlur}
-                    editable={!updateMutation.isPending}
-                  />
-                )}
-              />
-              <ErrorLabel error={errors.stay_min?.message} />
-            </View>
-            <View style={[styles.inputGroup, styles.stayDuration]}>
-              <Text style={styles.label}>Maks. Sewa *</Text>
-              <Controller
-                control={control}
-                name="stay_max"
-                rules={{
-                  required: 'Maks. sewa harus diisi',
-                  pattern: {value: /^[1-9]\d*$/, message: 'Harus angka > 0'},
-                  validate: val =>
-                    parseInt(val || '0') >=
-                      parseInt(watch('stay_min') || '0') ||
-                    'Maksimal < minimal',
-                }}
-                render={({field: {onChange, onBlur, value}}) => (
-                  <TextInput
-                    style={[
-                      styles.input,
-                      updateMutation.isPending && styles.disabledInput,
-                    ]}
-                    placeholder="12"
-                    keyboardType="number-pad"
-                    value={value}
-                    onChangeText={onChange}
-                    onBlur={onBlur}
-                    editable={!updateMutation.isPending}
-                  />
-                )}
-              />
-              <ErrorLabel error={errors.stay_max?.message} />
-            </View>
-            <View style={[styles.inputGroup, styles.stayType]}>
-              <Text style={styles.label}>Satuan *</Text>
-              <Controller
-                control={control}
-                name="stay_type"
-                rules={{required: 'Satuan waktu sewa harus dipilih'}}
-                render={({field: {onChange, onBlur, value}}) => (
-                  <Dropdown
-                    mode="modal"
-                    data={stayTypeOptions}
-                    labelField="label"
-                    valueField="value"
-                    style={[
-                      styles.dropdownPlaceholder,
-                      updateMutation.isPending && styles.disabledInput,
-                    ]}
-                    placeholder="Bulan/Tahun"
-                    value={value || null}
-                    onChange={item => onChange(item.value)}
-                    onBlur={onBlur}
-                    disable={updateMutation.isPending}
-                  />
-                )}
-              />
-              <ErrorLabel error={errors.stay_type?.message} />
-            </View>
-          </View>
 
-          {/* --- KT Details Section --- */}
-          <View style={styles.detailsSection}>
-            <Text style={styles.detailsTitle}>
-              Detail Fasilitas / Ruangan
-            </Text>
-            {fields.map((field, index) => {
-              const currentTypeDetailsId = watch(
-                `kt_details.${index}.type_details`,
-              );
-              const isMainType =
-                !!mainTypeValue && currentTypeDetailsId === mainTypeValue; // Use mainTypeValue
-              return (
-                <View key={field.id} style={styles.detailItemContainer}>
-                  <View style={styles.detailItemHeader}>
-                    <Text style={styles.detailItemIndex}>
-                      Detail #{index + 1}
-                    </Text>
-                    {fields.length > 1 && (
-                      <TouchableOpacity
-                        onPress={() =>
-                          !updateMutation.isPending && remove(index)
-                        }
-                        disabled={updateMutation.isPending}
-                        style={styles.removeDetailButton}>
-                        <Icon
-                          name="trash-outline"
-                          size={20}
-                          color={COLORS.red}
-                        />
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                  <View style={styles.inputGroup}>
-                    <Text style={styles.label}>Tipe Detail *</Text>
-                    <Controller
+            {/* --- Stay Details Row --- */}
+            <View style={styles.stayRow}>
+              <View style={[styles.inputGroup, styles.stayDuration]}>
+                <FormInput
+                  control={control}
+                  name="stay_min"
+                  label="Min. Sewa *"
+                  rules={{
+                    required: 'Min. sewa harus diisi',
+                    pattern: {value: /^[1-9]\d*$/, message: 'Harus angka > 0'},
+                  }}
+                  error={errors.stay_min?.message}
+                  isDisabled={updateMutation.isPending}
+                  placeholder="2"
+                  keyboardType="number-pad"
+                />
+              </View>
+              <View style={[styles.inputGroup, styles.stayDuration]}>
+                <FormInput
+                  control={control}
+                  name="stay_max"
+                  label="Maks. Sewa *"
+                  rules={{
+                    required: 'Maks. sewa harus diisi',
+                    pattern: {value: /^[1-9]\d*$/, message: 'Harus angka > 0'},
+                    validate: (val: string) =>
+                      parseInt(val || '0') >=
+                        parseInt(watch('stay_min') || '0') ||
+                      'Maksimal < minimal',
+                  }}
+                  error={errors.stay_max?.message}
+                  isDisabled={updateMutation.isPending}
+                  placeholder="12"
+                  keyboardType="number-pad"
+                />
+              </View>
+              <View style={[styles.inputGroup, styles.stayType]}>
+                <FormDropdown
+                  control={control}
+                  name="stay_type"
+                  label="Satuan *"
+                  options={stayTypeOptions}
+                  rules={{required: 'Satuan waktu sewa harus dipilih'}}
+                  error={errors.stay_type?.message}
+                  isDisabled={updateMutation.isPending}
+                  placeholder="Bulan/Tahun"
+                />
+              </View>
+            </View>
+
+            {/* --- Facilities/Details Sections --- */}
+            <View style={styles.detailsSection}>
+              <View style={styles.detailsHeaderRow}>
+                <Text style={styles.detailsSectionTitle}>
+                  Detail Fasilitas/Ruangan
+                </Text>
+                <TouchableOpacity
+                  style={styles.addButton}
+                  onPress={() =>
+                    append({
+                      type_details: '',
+                      nama_details1: '',
+                      nama_details2: '',
+                      desc: '',
+                    })
+                  }
+                  disabled={updateMutation.isPending}>
+                  <Icon name="add-circle" size={24} color={COLORS.primary} />
+                  <Text style={styles.addButtonText}>Tambah</Text>
+                </TouchableOpacity>
+              </View>
+
+              {fields.map((field, index) => {
+                const currentTypeDetailsId = watch(
+                  `kt_details.${index}.type_details`,
+                );
+                const isMainType =
+                  !!mainTypeValue && currentTypeDetailsId === mainTypeValue;
+
+                return (
+                  <View key={field.id} style={styles.detailItemContainer}>
+                    <View style={styles.detailItemHeader}>
+                      <Text style={styles.detailItemIndex}>
+                        Detail #{index + 1}
+                      </Text>
+                      {fields.length > 1 && (
+                        <TouchableOpacity
+                          onPress={() => !updateMutation.isPending && remove(index)}
+                          disabled={updateMutation.isPending}
+                          style={styles.removeDetailButton}>
+                          <Icon
+                            name="trash-outline"
+                            size={20}
+                            color={COLORS.error}
+                          />
+                        </TouchableOpacity>
+                      )}
+                    </View>
+
+                    <FormDropdown
                       control={control}
                       name={`kt_details.${index}.type_details`}
+                      label="Tipe Detail *"
+                      options={typeDetailsOptions}
                       rules={{required: 'Tipe detail harus dipilih'}}
-                      render={({field: {onChange, onBlur, value}}) => (
-                        <Dropdown
-                          mode="modal"
-                          style={[
-                            styles.dropdownPlaceholder,
-                            updateMutation.isPending && styles.disabledInput,
-                          ]}
-                          data={typeDetailsOptions}
-                          labelField="label"
-                          valueField="value"
-                          placeholder="Pilih Tipe"
-                          value={value || null}
-                          onChange={item => {
-                            onChange(item.value);
-                            if (
-                              mainTypeValue &&
-                              item.value !== mainTypeValue
-                            ) {
-                              setValue(
-                                `kt_details.${index}.nama_details1`,
-                                '',
-                                {shouldValidate: true},
-                              );
-                              setValue(
-                                `kt_details.${index}.nama_details2`,
-                                '',
-                                {shouldValidate: true},
-                              );
-                            } else if (item.value === mainTypeValue) {
-                              trigger(`kt_details.${index}.nama_details1`);
-                              trigger(`kt_details.${index}.nama_details2`);
-                            }
-                          }}
-                          onBlur={onBlur}
-                          disable={updateMutation.isPending}
-                        />
-                      )}
+                      error={errors.kt_details?.[index]?.type_details?.message}
+                      isDisabled={updateMutation.isPending}
+                      placeholder="Pilih Tipe (Main/Features/etc)"
                     />
-                    <ErrorLabel
-                      error={
-                        errors.kt_details?.[index]?.type_details?.message
-                      }
-                    />
-                  </View>
-                  <View style={styles.inputGroup}>
-                    <Text style={styles.label}>Detail Kuantitas/Nama 1</Text>
-                    <Controller
+
+                    <FormInput
                       control={control}
                       name={`kt_details.${index}.nama_details1`}
+                      label="Detail Kuantitas/Nama 1"
                       rules={{
                         required: isMainType
-                          ? 'Kuantitas harus diisi'
+                          ? 'Detail kuantitas harus diisi jika tipe MAIN'
                           : false,
                       }}
-                      render={({field: {onChange, onBlur, value}}) => (
-                        <TextInput
-                          style={[
-                            styles.input,
-                            updateMutation.isPending && styles.disabledInput,
-                            !isMainType && styles.disabledInput,
-                          ]}
-                          placeholder={
-                            isMainType
-                              ? 'Contoh: 2'
-                              : '(Hanya aktif jika tipe MAIN)'
-                          }
-                          value={value ?? ''}
-                          onChangeText={onChange}
-                          onBlur={onBlur}
-                          editable={!updateMutation.isPending && isMainType}
-                          keyboardType={isMainType ? 'number-pad' : 'default'}
-                        />
-                      )}
+                      error={errors.kt_details?.[index]?.nama_details1?.message}
+                      isDisabled={updateMutation.isPending || !isMainType}
+                      placeholder={
+                        isMainType
+                          ? 'Contoh: 2'
+                          : '(Hanya aktif jika tipe MAIN)'
+                      }
+                      keyboardType={isMainType ? 'number-pad' : 'default'}
                     />
-                    {isMainType && (
-                      <ErrorLabel
-                        error={
-                          errors.kt_details?.[index]?.nama_details1?.message
-                        }
-                      />
-                    )}
-                  </View>
-                  <View style={styles.inputGroup}>
-                    <Text style={styles.label}>Detail Unit/Nama 2</Text>
+
                     {isMainType ? (
-                      <Controller
+                      <FormDropdown
                         control={control}
                         name={`kt_details.${index}.nama_details2`}
+                        label="Detail Unit/Nama 2"
+                        options={typeDetails2Options}
                         rules={{
-                          required: isMainType ? 'Unit harus dipilih' : false,
+                          required: isMainType
+                            ? 'Detail unit/nama 2 harus dipilih jika tipe MAIN'
+                            : false,
                         }}
-                        render={({field: {onChange, onBlur, value}}) => (
-                          <Dropdown
-                            mode="modal"
-                            style={[
-                              styles.dropdownPlaceholder,
-                              updateMutation.isPending &&
-                                styles.disabledInput,
-                            ]}
-                            data={typeDetails2Options}
-                            labelField="label"
-                            valueField="value"
-                            placeholder="Pilih Unit"
-                            value={value || null}
-                            onChange={item => onChange(item.value)}
-                            onBlur={onBlur}
-                            disable={updateMutation.isPending}
-                          />
-                        )}
-                      />
-                    ) : (
-                      <Controller
-                        control={control}
-                        name={`kt_details.${index}.nama_details2`}
-                        render={({field: {value}}) => (
-                          <TextInput
-                            style={[styles.input, styles.disabledInput]}
-                            placeholder="(Hanya aktif jika tipe MAIN)"
-                            value={value as string}
-                            editable={false}
-                          />
-                        )}
-                      />
-                    )}
-                    {isMainType && (
-                      <ErrorLabel
                         error={
                           errors.kt_details?.[index]?.nama_details2?.message
                         }
+                        isDisabled={updateMutation.isPending}
+                        placeholder="Pilih Unit (Bathroom/etc)"
+                      />
+                    ) : (
+                      <FormInput
+                        control={control}
+                        name={`kt_details.${index}.nama_details2`}
+                        label="Detail Unit/Nama 2"
+                        isDisabled={true}
+                        placeholder="(Hanya aktif jika tipe MAIN)"
                       />
                     )}
-                  </View>
-                  <View style={styles.inputGroup}>
-                    <Text style={styles.label}>Deskripsi Detail</Text>
-                    <Controller
+
+                    <FormInput
                       control={control}
                       name={`kt_details.${index}.desc`}
-                      render={({field: {onChange, onBlur, value}}) => (
-                        <TextInput
-                          style={[
-                            styles.input,
-                            updateMutation.isPending && styles.disabledInput,
-                          ]}
-                          placeholder="Contoh: AC, Wifi, Lemari"
-                          value={value ?? ''}
-                          onChangeText={onChange}
-                          onBlur={onBlur}
-                          editable={!updateMutation.isPending}
-                        />
-                      )}
+                      label="Deskripsi Detail"
+                      isDisabled={updateMutation.isPending}
+                      placeholder="AC, Wifi, Lemari (jika tipe FEATURES)"
                     />
                   </View>
-                </View>
-              );
-            })}
-            <TouchableOpacity
-              style={[
-                styles.addDetailButton,
-                updateMutation.isPending && styles.disabledInput,
-              ]}
-              onPress={() =>
-                !updateMutation.isPending &&
-                append({
-                  type_details: '',
-                  nama_details1: '',
-                  nama_details2: '',
-                  desc: '',
-                })
-              }
-              disabled={updateMutation.isPending}>
-              <Icon
-                name="add-circle-outline"
-                size={22}
-                color={COLORS.primary}
-              />
-              <Text style={styles.addDetailButtonText}>Tambah Detail</Text>
-            </TouchableOpacity>
+                );
+              })}
+
+              {fields.length === 0 && (
+                <TouchableOpacity
+                  style={[
+                    styles.addDetailButton,
+                    updateMutation.isPending && styles.disabledInput,
+                  ]}
+                  onPress={() =>
+                    !updateMutation.isPending &&
+                    append({
+                      type_details: '',
+                      nama_details1: '',
+                      nama_details2: '',
+                      desc: '',
+                    })
+                  }
+                  disabled={updateMutation.isPending}>
+                  <Icon
+                    name="add-circle-outline"
+                    size={22}
+                    color={COLORS.primary}
+                  />
+                  <Text style={styles.addDetailButtonText}>Tambah Detail</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+
+            {/* --- Image Upload Section --- */}
+            <ImageSelectionManager
+              selectedImages={enhancedImages}
+              onImagesChange={setEnhancedImages}
+              existingImages={existingImages}
+              onExistingImagesChange={setExistingImages}
+              imagesToDelete={imagesToDelete}
+              onImagesToDeleteChange={setImagesToDelete}
+              maxImages={10}
+              isDisabled={updateMutation.isPending}
+              label="Gambar Properti (Maks. 10)"
+              showExistingImagesLabel="Gambar Tersimpan"
+              addNewImagesLabel="Tambah Gambar Baru"
+            />
+
+            {/* --- Submit Button --- */}
+            <SubmitButton
+              onPress={handleSubmit(onSubmit)}
+              isLoading={updateMutation.isPending}
+              label="Perbarui Rental"
+            />
           </View>
-
-          {/* --- Image Upload Section --- */}
-          <ImageSelectionManager
-            selectedImages={enhancedImages}
-            onImagesChange={setEnhancedImages}
-            existingImages={existingImages}
-            onExistingImagesChange={setExistingImages}
-            imagesToDelete={imagesToDelete}
-            onImagesToDeleteChange={setImagesToDelete}
-            maxImages={10}
-            isDisabled={updateMutation.isPending}
-            label="Gambar Properti (Maks. 10)"
-            showExistingImagesLabel="Gambar Tersimpan"
-            addNewImagesLabel="Tambah Gambar Baru"
-          />
-
-          {/* --- Submit Button --- */}
-          <TouchableOpacity
-            style={[
-              styles.submitButton,
-              updateMutation.isPending && styles.submitButtonDisabled,
-            ]}
-            activeOpacity={0.8}
-            onPress={
-              !updateMutation.isPending ? handleSubmit(onSubmit) : undefined
-            }
-            disabled={updateMutation.isPending}>
-            {updateMutation.isPending ? (
-              <ActivityIndicator color={COLORS.white} size="small" />
-            ) : (
-              <Text style={styles.submitButtonText}>Simpan Perubahan</Text>
-            )}
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -1039,10 +769,19 @@ const RentalsUpdateScreen = ({navigation, route}: RentalsUpdateScreenProps) => {
 
 // --- Styles ---
 const styles = StyleSheet.create({
-  safeArea: {flex: 1, backgroundColor: COLORS.white},
-  scrollView: {flex: 1},
-  scrollContentContainer: {paddingBottom: 50},
-  formContainer: {padding: 20},
+  safeArea: {
+    flex: 1,
+    backgroundColor: COLORS.white,
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContentContainer: {
+    paddingBottom: 30,
+  },
+  formContainer: {
+    padding: 20,
+  },
   screenTitle: {
     fontSize: 22,
     fontFamily: 'Roboto-Bold',
@@ -1050,56 +789,40 @@ const styles = StyleSheet.create({
     marginBottom: 25,
     textAlign: 'center',
   },
-  inputGroup: {marginBottom: 20},
-  label: {
-    fontSize: 14,
-    fontFamily: 'Roboto-Medium',
-    color: COLORS.textSecondary,
-    marginBottom: 8,
+  inputGroup: {
+    marginBottom: 20,
   },
-  input: {
-    borderWidth: 1,
-    borderColor: COLORS.greyMedium,
-    borderRadius: 8,
-    paddingHorizontal: 15,
-    paddingVertical: Platform.OS === 'ios' ? 14 : 10,
-    fontSize: 15,
-    fontFamily: 'Roboto-Regular',
-    color: COLORS.textPrimary,
-    backgroundColor: COLORS.white,
-  },
-  textArea: {height: 100, paddingTop: 12},
-  dropdownPlaceholder: {
-    borderWidth: 1,
-    borderColor: COLORS.greyMedium,
-    borderRadius: 8,
-    paddingHorizontal: 15,
-    height: Platform.OS === 'ios' ? 50 : 48,
+  addressRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: COLORS.white,
+    marginHorizontal: -5,
+    marginBottom: -10,
   },
-  dropdownText: {
-    fontSize: 15,
-    fontFamily: 'Roboto-Regular',
-    color: COLORS.textPrimary,
-    flex: 1,
-    marginRight: 10,
+  addressCity: {
+    flex: 3,
+    paddingHorizontal: 5,
   },
-  disabledInput: {backgroundColor: COLORS.greyLight, opacity: 0.7},
-  addressRow: {flexDirection: 'row', marginHorizontal: -5, marginBottom: -10},
-  addressCity: {flex: 3, paddingHorizontal: 5},
-  addressState: {flex: 3, paddingHorizontal: 5},
-  addressZip: {flex: 2, paddingHorizontal: 5},
+  addressState: {
+    flex: 3,
+    paddingHorizontal: 5,
+  },
+  addressZip: {
+    flex: 2,
+    paddingHorizontal: 5,
+  },
   stayRow: {
     flexDirection: 'row',
     marginHorizontal: -5,
     marginBottom: -10,
     alignItems: 'flex-start',
   },
-  stayDuration: {flex: 2, paddingHorizontal: 5},
-  stayType: {flex: 3, paddingHorizontal: 5},
+  stayDuration: {
+    flex: 2,
+    paddingHorizontal: 5,
+  },
+  stayType: {
+    flex: 3,
+    paddingHorizontal: 5,
+  },
   detailsSection: {
     marginTop: 10,
     marginBottom: 20,
@@ -1107,11 +830,25 @@ const styles = StyleSheet.create({
     borderTopColor: COLORS.greyLight,
     paddingTop: 20,
   },
-  detailsTitle: {
+  detailsHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  detailsSectionTitle: {
     fontSize: 16,
     fontFamily: 'Roboto-Bold',
     color: COLORS.textPrimary,
-    marginBottom: 15,
+  },
+  addButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  addButtonText: {
+    color: COLORS.primary,
+    marginLeft: 5,
+    fontFamily: 'Roboto-Medium',
   },
   detailItemContainer: {
     borderWidth: 1,
@@ -1135,7 +872,9 @@ const styles = StyleSheet.create({
     fontFamily: 'Roboto-Medium',
     color: COLORS.textSecondary,
   },
-  removeDetailButton: {padding: 5},
+  removeDetailButton: {
+    padding: 5,
+  },
   addDetailButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1153,41 +892,36 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
     fontFamily: 'Roboto-Medium',
   },
-  submitButton: {
-    backgroundColor: COLORS.primary,
-    paddingVertical: 15,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: 20,
-  },
-  submitButtonDisabled: {backgroundColor: COLORS.primaryDisabled, opacity: 0.6},
-  submitButtonText: {
-    color: COLORS.white,
+  label: {
     fontSize: 16,
-    fontFamily: 'Roboto-Bold',
+    fontFamily: 'Roboto-Medium',
+    color: COLORS.textPrimary,
+    marginBottom: 8,
+  },
+  errorText: {
+    color: COLORS.error,
+    fontSize: 12,
+    marginTop: 4,
+    marginLeft: 2,
+  },
+  disabledInput: {
+    opacity: 0.5,
   },
 });
 
-// Helper function (letakkan di scope yang sama atau impor)
+// Helper function to map rental type values to labels
 const mapRentalTypeToLabel = (typeValue: string): string => {
-  // Salin implementasi fungsi ini dari rentalService.ts
-  switch (typeValue) {
-    case 'SHARED-ROOM':
-      return 'Shared Room';
-    case 'ROOM':
-      return 'Room';
-    case 'UNIT':
-      return 'Unit';
-    case 'APARTMENT':
-      return 'Apartment';
-    case 'HOUSE':
+  switch (typeValue?.toLowerCase()) {
+    case 'house':
       return 'House';
-    case 'OFFICE-SPACE':
-      return 'Office Space';
-    case 'WAREHOUSE':
-      return 'Warehouse';
+    case 'apartment':
+      return 'Apartment';
+    case 'kost':
+      return 'Kost';
+    case 'kontrakan':
+      return 'Kontrakan';
     default:
-      return typeValue;
+      return typeValue || '';
   }
 };
 

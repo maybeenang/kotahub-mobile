@@ -257,14 +257,12 @@ export const adminCreateEventApi = (
 export const getImageEventThumbnail = (item: EventItemApi): string | null => {
   // check if image_feature is not null
   if (item.image_feature) {
-    // check if image_feature is an object
-    if (typeof item.image_feature === 'object') {
-      return item.image_feature.img_url;
-    }
+    return item.image_feature.img_url;
   }
 
   if (item.image_lists && item.image_lists.length > 0) {
     const image = item.image_lists[0];
+
     if (typeof image === 'object' && image.img_url) {
       return image.img_url;
     }

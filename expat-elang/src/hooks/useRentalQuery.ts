@@ -1,6 +1,5 @@
 import {
   QueryKey,
-  UseMutationResult,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -14,6 +13,8 @@ import {
   fetchRentalDetailApi,
   fetchRentalItemsApi,
   formatPrice,
+  getImageRentalThumbnail,
+  getIsMineRental,
   mapRentalTypeToLabel,
   updateRental,
 } from '../services/rentalService';
@@ -33,6 +34,7 @@ import {useAuthStore} from '../store/useAuthStore';
 import axios from 'axios';
 import {IMAGE_PLACEHOLDER} from '../constants/images';
 import {queryKeys} from '../services/queryKeys';
+import {getImageEventThumbnail} from '../services/eventService';
 
 export const RECOMMENDATION_CATEGORY: RentalCategory = {
   value: 'all',
@@ -90,10 +92,10 @@ export const useRentalItemsInfinite = (filter: RentalFilterParams) => {
               item.rent_price_number,
               item.rent_price_type,
             ),
-            imageUrl: item.image_feature?.img_url ?? null,
+            imageUrl: getImageRentalThumbnail(item),
             typeLabel: mapRentalTypeToLabel(item.type),
             slug: item.rent_slug,
-            isMine: item.id_users === useAuthStore.getState().userSession?.id,
+            isMine: getIsMineRental(item),
           });
         });
       });

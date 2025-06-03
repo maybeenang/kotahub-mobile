@@ -44,7 +44,7 @@ const BlogScreen = ({navigation}: NativeStackScreenProps<any>) => {
     isFetching: isFetchingPosts,
     error: errorPosts,
     refetch: refetchPosts,
-  } = useBlogPostsInfinite(activeCategory?.id);
+  } = useBlogPostsInfinite(activeCategory?.name);
 
   const {isManualRefreshing, handleManualRefresh} = useManualRefresh({
     refetch: refetchPosts,

@@ -1,8 +1,7 @@
-import React, {useEffect, useLayoutEffect, useState} from 'react';
+import React, {useEffect, useLayoutEffect} from 'react';
 import {
   View,
   Text,
-  TextInput,
   StyleSheet,
   SafeAreaView,
   TouchableOpacity,
@@ -13,45 +12,73 @@ import {
 } from 'react-native';
 
 import Icon from '@react-native-vector-icons/ionicons';
+import {useForm, SubmitHandler} from 'react-hook-form';
+import CheckBox from '@react-native-community/checkbox';
 
 import COLORS from '../../constants/colors';
 import StyledText from '../../components/common/StyledText';
-import StyledButton from '../../components/common/StyledButton';
 import {useAuthMutations} from '../../hooks/useAuthMutations';
 import {useLoadingOverlayStore} from '../../store/useLoadingOverlayStore';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../../navigation/types';
+import FormInput from '../../components/common/FormInput';
+import SubmitButton from '../../components/common/SubmitButton';
+import {Controller} from 'react-hook-form';
+
+interface RegisterFormData {
+  full_name: string;
+  mobile_phone: string;
+  email: string;
+  password: string;
+  confirm_password: string;
+  accept_terms: boolean;
+}
 
 interface RegisterScreenProps
   extends NativeStackScreenProps<RootStackParamList, 'Register'> {}
 
 const RegisterScreen = ({navigation}: RegisterScreenProps) => {
   const {show, hide} = useLoadingOverlayStore();
-
-  const [fullName, setFullName] = useState('');
-  const [mobilePhone, setMobilePhone] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-
   const {register, isRegistering, registrationError} = useAuthMutations();
 
-  const isValid =
-    fullName && mobilePhone && email && password && isRegistering === false;
+  const {
+    control,
+    handleSubmit,
+    watch,
+    formState: {errors},
+  } = useForm<RegisterFormData>({
+    defaultValues: {
+      full_name: '',
+      mobile_phone: '',
+      email: '',
+      password: '',
+      confirm_password: '',
+      accept_terms: false,
+    },
+    mode: 'onChange',
+  });
 
-  const handleRegisterPress = async () => {
+  // Get current password value for comparison with confirm password
+  const password = watch('password');
+
+  const onSubmit: SubmitHandler<RegisterFormData> = async data => {
     Keyboard.dismiss();
-    if (!isValid) {
+
+    if (!data.accept_terms) {
+      Alert.alert(
+        'Terms & Conditions',
+        'Please accept the terms and conditions to continue',
+      );
       return;
     }
 
     try {
       show();
       await register({
-        full_name: fullName,
-        mobile_phone: mobilePhone,
-        email,
-        password,
+        full_name: data.full_name,
+        mobile_phone: data.mobile_phone,
+        email: data.email,
+        password: data.password,
       });
 
       // Show success message and navigate to login
@@ -71,10 +98,6 @@ const RegisterScreen = ({navigation}: RegisterScreenProps) => {
     }
 
     hide();
-  };
-
-  const handleEyePress = () => {
-    setShowPassword(!showPassword);
   };
 
   useEffect(() => {
@@ -118,89 +141,134 @@ const RegisterScreen = ({navigation}: RegisterScreenProps) => {
           {/* --- Form Input --- */}
           <View style={styles.form}>
             {/* Full Name Input */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Full Name</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Enter your full name"
-                placeholderTextColor={COLORS.greyDark}
-                value={fullName}
-                onChangeText={setFullName}
-                autoCapitalize="words"
-              />
-            </View>
+            <FormInput
+              control={control}
+              name="full_name"
+              label="Full Name"
+              rules={{required: 'Full name is required'}}
+              error={errors.full_name?.message}
+              isDisabled={isRegistering}
+              placeholder="Enter your full name"
+              autoCapitalize="words"
+            />
 
             {/* Mobile Phone Input */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Mobile Phone</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Enter your mobile number"
-                placeholderTextColor={COLORS.greyDark}
-                value={mobilePhone}
-                onChangeText={setMobilePhone}
-                keyboardType="phone-pad"
-              />
-            </View>
+            <FormInput
+              control={control}
+              name="mobile_phone"
+              label="Mobile Phone"
+              rules={{
+                required: 'Mobile phone is required',
+                pattern: {
+                  value: /^\+1.*/,
+                  message: 'Phone number must start with +1',
+                },
+              }}
+              error={errors.mobile_phone?.message}
+              isDisabled={isRegistering}
+              placeholder="Example: +1 234 567 8900"
+              keyboardType="phone-pad"
+            />
 
             {/* Email Input */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Email</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Enter your email address"
-                placeholderTextColor={COLORS.greyDark}
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-              />
-            </View>
+            <FormInput
+              control={control}
+              name="email"
+              label="Email"
+              rules={{
+                required: 'Email is required',
+                pattern: {
+                  value: /\S+@\S+\.\S+/,
+                  message: 'Please enter a valid email',
+                },
+              }}
+              error={errors.email?.message}
+              isDisabled={isRegistering}
+              placeholder="Enter your email address"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
 
             {/* Password Input */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Password</Text>
-              <View style={styles.passwordContainer}>
-                <TextInput
-                  style={[styles.input, styles.inputPassword]}
-                  placeholder="Create a password"
-                  placeholderTextColor={COLORS.greyDark}
-                  value={password}
-                  onChangeText={setPassword}
-                  secureTextEntry={!showPassword}
-                  autoCapitalize="none"
-                />
-
-                <TouchableOpacity
-                  style={styles.eyeIcon}
-                  onPress={handleEyePress}
-                  activeOpacity={0.7}>
-                  <Icon
-                    name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                    size={20}
-                    color={COLORS.greyDark}
-                  />
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            <StyledButton
-              onPress={handleRegisterPress}
-              disabled={!isValid}
-              style={[
-                styles.registerButton,
-                {
-                  backgroundColor: isValid
-                    ? COLORS.primary
-                    : COLORS.primaryDisabled,
+            <FormInput
+              control={control}
+              name="password"
+              label="Password"
+              rules={{
+                required: 'Password is required',
+                minLength: {
+                  value: 8,
+                  message: 'Password must be at least 8 characters',
                 },
-              ]}
-              activeOpacity={0.8}>
-              <StyledText style={styles.registerButtonText} weight="medium">
-                Register
-              </StyledText>
-            </StyledButton>
+                pattern: {
+                  value:
+                    /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/,
+                  message:
+                    'Password must contain letters, numbers and at least one special character',
+                },
+              }}
+              error={errors.password?.message}
+              isDisabled={isRegistering}
+              placeholder="Create a password"
+              secureTextEntry
+              autoCapitalize="none"
+            />
+
+            {/* Confirm Password Input */}
+            <FormInput
+              control={control}
+              name="confirm_password"
+              label="Confirm Password"
+              rules={{
+                required: 'Please confirm your password',
+                validate: value =>
+                  value === password || 'Passwords do not match',
+              }}
+              error={errors.confirm_password?.message}
+              isDisabled={isRegistering}
+              placeholder="Confirm your password"
+              secureTextEntry
+              autoCapitalize="none"
+            />
+
+            {/* Terms and Conditions Checkbox */}
+            <Controller
+              control={control}
+              name="accept_terms"
+              rules={{required: 'You must accept the Terms & Conditions'}}
+              render={({field: {onChange, value}}) => (
+                <View style={styles.checkboxContainer}>
+                  <CheckBox
+                    disabled={isRegistering}
+                    value={value}
+                    onValueChange={onChange}
+                    tintColors={{
+                      true: COLORS.primary,
+                      false: COLORS.greyMedium,
+                    }}
+                    style={styles.checkbox}
+                  />
+                  <View style={styles.termsTextContainer}>
+                    <Text style={styles.termsText}>
+                      I accept the{' '}
+                      <Text style={styles.termsLink}>Terms & Conditions</Text>
+                    </Text>
+                    {errors.accept_terms && (
+                      <Text style={styles.errorText}>
+                        {errors.accept_terms.message}
+                      </Text>
+                    )}
+                  </View>
+                </View>
+              )}
+            />
+
+            <SubmitButton
+              onPress={handleSubmit(onSubmit)}
+              isLoading={isRegistering}
+              label="Register"
+            />
 
             <View style={styles.loginContainer}>
               <Text style={styles.loginText}>Already have an account?</Text>
@@ -249,50 +317,32 @@ const styles = StyleSheet.create({
   form: {
     width: '100%',
   },
-  inputGroup: {
-    marginBottom: 20,
-    width: '100%',
-  },
-  label: {
-    fontFamily: 'Roboto-Medium',
-    fontSize: 16,
-    color: COLORS.textPrimary,
-    marginBottom: 8,
-    alignSelf: 'flex-start',
-  },
-  input: {
-    fontSize: 16,
-    backgroundColor: COLORS.white,
-    height: 55,
-    borderRadius: 8,
-    paddingHorizontal: 15,
-    borderWidth: 1,
-    borderColor: COLORS.greyMedium,
-    color: COLORS.textPrimary,
-  },
-  passwordContainer: {
+  checkboxContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: '100%',
-    position: 'relative',
+    marginBottom: 20,
+    marginTop: 5,
   },
-  inputPassword: {
+  checkbox: {
+    marginRight: 10,
+  },
+  termsTextContainer: {
     flex: 1,
-    paddingRight: 50,
   },
-  eyeIcon: {
-    position: 'absolute',
-    right: 15,
-    height: '100%',
-    justifyContent: 'center',
-    paddingLeft: 10,
+  termsText: {
+    fontFamily: 'Roboto-Regular',
+    fontSize: 14,
+    color: COLORS.textSecondary,
   },
-  registerButton: {
-    marginTop: 20,
+  termsLink: {
+    fontFamily: 'Roboto-Medium',
+    color: COLORS.primary,
   },
-  registerButtonText: {
-    fontSize: 16,
-    color: COLORS.white,
+  errorText: {
+    color: COLORS.primary,
+    fontSize: 12,
+    marginTop: 4,
+    fontFamily: 'Roboto-Regular',
   },
   loginContainer: {
     flexDirection: 'row',
@@ -318,4 +368,3 @@ const styles = StyleSheet.create({
 });
 
 export default RegisterScreen;
-

@@ -143,7 +143,18 @@ export const adminForumReplyApi = async (payload: ForumReplyPayload) => {
     formData.append('id_forum', payload.id_forum);
     formData.append('reply_content', payload.reply_content);
 
-    return await apiClient.post(ADMIN_FORUM_REPLY_ENDPOINT, payload, {
+    // Handle image uploads if present
+    if (payload.images && payload.images.length > 0) {
+      payload.images.forEach(image => {
+        formData.append('images[]', {
+          name: image.name,
+          type: image.type,
+          uri: image.uri,
+        });
+      });
+    }
+
+    return await apiClient.post(ADMIN_FORUM_REPLY_ENDPOINT, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },

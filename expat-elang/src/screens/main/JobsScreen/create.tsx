@@ -20,11 +20,11 @@ import {useJobCreateMutation} from '../../../hooks/useJobsQuery';
 import {useLoadingOverlayStore} from '../../../store/useLoadingOverlayStore';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../../../navigation/types';
-import GooglePlacesInput from '../../../components/common/GooglePlacesInput';
 import FormInput from '../../../components/common/FormInput';
 import FormDropdown from '../../../components/common/FormDropdown';
 import FormDatePicker from '../../../components/common/FormDatePicker';
 import SubmitButton from '../../../components/common/SubmitButton';
+import NominatimPlacesInput from '../../../components/common/NominatimPlacesInput';
 
 interface JobsCreateScreenProps
   extends NativeStackScreenProps<RootStackParamList, 'JobCreate'> {}
@@ -226,13 +226,12 @@ const JobsCreateScreen = ({navigation}: JobsCreateScreenProps) => {
               minimumDate={new Date()}
             />
 
-            {/* Location - GooglePlacesInput */}
             <Controller
               control={control}
               name="jobs_location_city"
               rules={{required: 'Lokasi pekerjaan harus diisi'}}
               render={({field: {onChange, value}}) => (
-                <GooglePlacesInput
+                <NominatimPlacesInput
                   label="Lokasi Pekerjaan *"
                   placeholder="Cari lokasi pekerjaan"
                   value={value}
@@ -321,8 +320,7 @@ const JobsCreateScreen = ({navigation}: JobsCreateScreenProps) => {
               label="Provinsi Lokasi *"
               rules={{required: 'Provinsi Lokasi harus diisi'}}
               error={errors.jobs_location_state?.message}
-              isDisabled={true}
-              placeholder="Otomatis terisi dari Lokasi Pekerjaan"
+              isDisabled={mutation.isPending}
             />
 
             {/* Negara - ReadOnly */}
@@ -332,8 +330,7 @@ const JobsCreateScreen = ({navigation}: JobsCreateScreenProps) => {
               label="Negara Lokasi *"
               rules={{required: 'Negara Lokasi harus diisi'}}
               error={errors.jobs_location_country?.message}
-              isDisabled={true}
-              placeholder="Otomatis terisi dari Lokasi Pekerjaan"
+              isDisabled={mutation.isPending}
             />
 
             {/* Contact Info */}

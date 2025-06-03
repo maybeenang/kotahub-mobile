@@ -127,7 +127,7 @@ const EventDetailScreen = ({route, navigation}: Props) => {
 
                 <StyledText style={styles.metaText}>
                   Organizer Phone :{' '}
-                  {mainEvent.organizer.phone || 'Tidak diketahui'}
+                  {`+1${mainEvent.organizer.phone}` || 'Tidak diketahui'}
                 </StyledText>
               </>
             )}

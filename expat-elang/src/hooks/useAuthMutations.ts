@@ -1,15 +1,19 @@
 import {useMutation, useQueryClient} from '@tanstack/react-query';
 import EncryptedStorage from 'react-native-encrypted-storage';
 import {useAuthStore} from '../store/useAuthStore';
-import {loginApiCall, registerApiCall, forgotPasswordApiCall} from '../services/authService';
+import {
+  loginApiCall,
+  registerApiCall,
+  forgotPasswordApiCall,
+} from '../services/authService';
 import {AUTH_TOKEN_KEY, AUTH_SESSION_KEY} from '../constants/storage';
 import type {
-  LoginCredentials, 
+  LoginCredentials,
   LoginApiResponseData,
   RegisterCredentials,
   RegisterApiResponseData,
   ForgotPasswordCredentials,
-  ForgotPasswordApiResponse
+  ForgotPasswordApiResponse,
 } from '../types/auth';
 import {useShallow} from 'zustand/react/shallow';
 import {queryKeys} from '../services/queryKeys';
@@ -41,32 +45,7 @@ export const useAuthMutations = () => {
         setAuthState(token, data); // Update Zustand store
 
         // Refetch all data after successful login
-        await Promise.all([
-          // Jobs
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.jobKeys.all,
-          }),
-          // Events
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.eventKeys.all,
-          }),
-          // Blog
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.blogKeys.all,
-          }),
-          // Forum
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.forumKeys.all,
-          }),
-          // Biz
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.bizKeys.all,
-          }),
-          // Rental
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.rentalKeys.all,
-          }),
-        ]);
+        queryClient.clear();
       } catch (storageError) {
         console.error('Storage Error on Login:', storageError);
         clearAuthState();
@@ -124,8 +103,11 @@ export const useAuthMutations = () => {
     try {
       await EncryptedStorage.removeItem(AUTH_TOKEN_KEY);
       await EncryptedStorage.removeItem(AUTH_SESSION_KEY);
-    } catch (error) {
-      console.error('Storage Error on Logout:', error);
+
+      // delete all queries to clear cache
+      queryClient.clear();
+    } catch (er) {
+      console.error('Storage Error on Logout:', er);
     } finally {
       clearAuthState();
       loginMutation.reset();

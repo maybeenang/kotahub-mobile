@@ -132,7 +132,6 @@ export const useJobDetailQuery = (jobId: string, categoryId?: string) => {
   return useQuery<JobItemApi, Error, ProcessedJobDetail>({
     queryKey: queryKeys.jobKeys.detail(jobId, categoryId),
     queryFn: () => fetchJobDetailApi(jobId, categoryId),
-    enabled: !!jobId,
     staleTime: 1000 * 60 * 5,
     select: data => ({
       id: data.id,

@@ -8,6 +8,7 @@ import type {
   BlogPost,
 } from '../types/blog';
 import apiClient from './authService';
+import {ALL_BLOG_CATEGORY_PLACEHOLDER} from '../hooks/useBlogQuery';
 
 export const fetchBlogPostsApi = async (
   {pageParam = 1},
@@ -18,9 +19,11 @@ export const fetchBlogPostsApi = async (
     limit: 10,
   };
 
-  if (category && category !== 'all') {
-    params.category = category;
+  if (category && category !== ALL_BLOG_CATEGORY_PLACEHOLDER.name) {
+    params.categories = category;
   }
+
+  console.log(params);
 
   try {
     const response = await apiClient.get<BlogListApiResponse>(

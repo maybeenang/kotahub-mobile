@@ -40,7 +40,7 @@ import ImageSelectionManager, {
   prepareImagesForSubmission,
 } from '../../../components/common/ImageSelectionManager';
 import RichTextEditor from '../../../components/common/RichTextEditor';
-import GooglePlacesInput from '../../../components/common/GooglePlacesInput';
+import NominatimPlacesInput from '../../../components/common/NominatimPlacesInput';
 
 // --- Props Komponen ---
 interface EventUpdateScreenProps
@@ -288,7 +288,7 @@ const EventUpdateScreen = ({navigation, route}: EventUpdateScreenProps) => {
               control={control}
               name="description"
               rules={{required: 'Deskripsi event harus diisi'}}
-                render={({field: {onChange, value}}) => (
+                render={({field: {onChange}}) => (
                   <RichTextEditor
                     initialContent={eventData.mainEvent.event_description}
                     onContentChange={onChange}
@@ -346,20 +346,22 @@ const EventUpdateScreen = ({navigation, route}: EventUpdateScreenProps) => {
               name="location"
               rules={{required: 'Lokasi event harus diisi'}}
               render={({field: {onChange, value}}) => (
-                <GooglePlacesInput
-                  label="Lokasi *"
-                  placeholder="Cari lokasi event"
+                <>
+                  <NominatimPlacesInput
+                    label="Lokasi *"
+                    placeholder="Cari lokasi event"
                   value={value}
-                  error={errors.location?.message}
-                  isDisabled={updateMutation.isPending}
-                  onPlaceSelect={(data, details) => {
-                    if (details && details.formatted_address) {
-                      onChange(details.formatted_address);
-                    } else if (data && data.description) {
-                      onChange(data.description);
-                    }
-                  }}
-                />
+                    error={errors.location?.message}
+                    isDisabled={updateMutation.isPending}
+                    onPlaceSelect={(data, details) => {
+                      if (details && details.formatted_address) {
+                        onChange(details.formatted_address);
+                      } else if (data && data.description) {
+                        onChange(data.description);
+                      }
+                    }}
+                  />
+                </>
               )}
             />
 

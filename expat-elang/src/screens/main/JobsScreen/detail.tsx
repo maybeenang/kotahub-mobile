@@ -17,6 +17,8 @@ import {RootStackParamList} from '../../../navigation/types';
 import Icon from '@react-native-vector-icons/ionicons';
 import COLORS from '../../../constants/colors';
 import {useJobDetailQuery} from '../../../hooks/useJobsQuery';
+import {IMAGE_PLACEHOLDER} from '../../../constants/images';
+import ContentRenderer from '../../../components/common/ContentRenderer';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'JobDetail'>;
 
@@ -68,10 +70,7 @@ const JobDetailScreen = ({route}: Props) => {
     isLoading,
     error,
     refetch,
-  } = useJobDetailQuery({
-    jobId,
-    categoryId,
-  });
+  } = useJobDetailQuery(jobId, categoryId);
 
   if (isLoading) {
     return (
@@ -110,9 +109,7 @@ const JobDetailScreen = ({route}: Props) => {
         <View style={styles.companyHeader}>
           <Image
             source={{
-              uri:
-                job.logoUrl ??
-                'https://via.placeholder.com/80/cccccc/969696?text=L',
+              uri: job.logoUrl ?? IMAGE_PLACEHOLDER,
             }}
             style={styles.companyLogo}
             resizeMode="contain"
@@ -170,9 +167,7 @@ const JobDetailScreen = ({route}: Props) => {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Deskripsi Pekerjaan</Text>
           {/* TODO: Gunakan RenderHTML jika deskripsi berupa HTML */}
-          <Text style={styles.descriptionText}>
-            {job.jobDescription || '-'}
-          </Text>
+          <ContentRenderer content={job.jobDescription || '-'} />
         </View>
 
         {/* Separator */}
@@ -208,7 +203,7 @@ const JobDetailScreen = ({route}: Props) => {
         <View style={{height: 30}} />
       </ScrollView>
 
-      {/* Tombol Apply (di luar ScrollView) */}
+      {/* Tombol Apply (di luar ScrollView)
       <View style={styles.applyButtonContainer}>
         <TouchableOpacity
           style={styles.applyButton}
@@ -220,6 +215,7 @@ const JobDetailScreen = ({route}: Props) => {
           <Text style={styles.applyButtonText}>Lamar Sekarang</Text>
         </TouchableOpacity>
       </View>
+      */}
     </SafeAreaView>
   );
 };

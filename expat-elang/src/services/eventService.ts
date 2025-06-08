@@ -241,6 +241,8 @@ export const adminCreateEventApi = (
       }
     });
 
+    formdata.append('event_type', '123');
+
     console.log('FormData:', formdata);
 
     return apiClient.post(EVENT_CREATE_ENDPOINT, formdata, {

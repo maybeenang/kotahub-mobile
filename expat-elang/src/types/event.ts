@@ -42,6 +42,7 @@ export interface EventItemApi {
   event_start: string;
   event_end: string;
   location: string;
+  address: string | null;
   organizer_name: string | null;
   organizer_email: string | null;
   organizer_phone: string | null;
@@ -99,6 +100,7 @@ export interface ProcessedEventDetail {
     email: string | null;
     phone: string | null;
   };
+  address: string | null;
 }
 
 export interface CreateEventPayload {

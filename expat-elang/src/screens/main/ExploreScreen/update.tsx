@@ -153,7 +153,7 @@ const RentalsUpdateScreen = ({navigation, route}: RentalsUpdateScreenProps) => {
       )?.value;
       const typeValue = typeOptions.find(
         opt =>
-          opt.label.toUpperCase() ===
+          opt.value.toUpperCase() ===
           mapRentalTypeToLabel(rentalData.type).toUpperCase(),
       )?.value;
       const stayTypeValue = stayTypeOptions.find(
@@ -227,11 +227,7 @@ const RentalsUpdateScreen = ({navigation, route}: RentalsUpdateScreenProps) => {
 
       if (formattedKtDetails.length > 0) {
         replace(formattedKtDetails);
-      } else if (
-        !isLoadingDetail &&
-        !isLoadingOptions &&
-        fields.length === 0
-      ) {
+      } else if (!isLoadingDetail && !isLoadingOptions && fields.length === 0) {
         // If loading is finished, data is null/empty, and form is empty, add one default
         append({
           type_details: '',
@@ -436,7 +432,7 @@ const RentalsUpdateScreen = ({navigation, route}: RentalsUpdateScreenProps) => {
                             setValue('zip', addressInfo.zip);
                           }
                         }
-                        
+
                         trigger(['city', 'state']);
                       }
                     }}
@@ -633,7 +629,9 @@ const RentalsUpdateScreen = ({navigation, route}: RentalsUpdateScreenProps) => {
                       </Text>
                       {fields.length > 1 && (
                         <TouchableOpacity
-                          onPress={() => !updateMutation.isPending && remove(index)}
+                          onPress={() =>
+                            !updateMutation.isPending && remove(index)
+                          }
                           disabled={updateMutation.isPending}
                           style={styles.removeDetailButton}>
                           <Icon

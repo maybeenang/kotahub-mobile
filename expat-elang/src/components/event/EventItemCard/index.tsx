@@ -11,6 +11,7 @@ import {RootStackParamList} from '../../../navigation/types';
 import COLORS from '../../../constants/colors';
 import StyledText from '../../common/StyledText';
 import {CustomIcon} from '../../common/CustomPhosporIcon';
+import {IMAGE_PLACEHOLDER} from '../../../constants/images';
 
 interface EventItemCardProps {
   item: ProcessedEventItem;
@@ -45,9 +46,6 @@ const EventItemCard = React.memo(
       }
     };
 
-    const defaultImageUrl =
-      'https://via.placeholder.com/300x150/cccccc/969696?text=No+Image';
-
     return (
       <TouchableOpacity
         key={item.id}
@@ -75,12 +73,20 @@ const EventItemCard = React.memo(
           </TouchableOpacity>
         )}
         <ImageBackground
-          source={{uri: item.imageUrl ?? defaultImageUrl}}
+          source={{uri: item.imageUrl ?? IMAGE_PLACEHOLDER}}
           style={styles.imageBackground}
           imageStyle={styles.imageStyle}
           resizeMode="cover"
         />
         <View style={styles.infoContainer}>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'flex-start',
+              marginBottom: 8,
+            }}>
+            <StyledText style={styles.category}>{item.categoryName}</StyledText>
+          </View>
           <StyledText style={styles.title} weight="medium" numberOfLines={2}>
             {item.title}
           </StyledText>
@@ -139,6 +145,14 @@ const styles = StyleSheet.create({
   date: {
     fontSize: 14,
     color: COLORS.textSecondary,
+  },
+  category: {
+    backgroundColor: COLORS.primary,
+    color: COLORS.white,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    borderRadius: 4,
+    fontSize: 12,
   },
 });
 

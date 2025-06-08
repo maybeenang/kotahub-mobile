@@ -33,6 +33,7 @@ import type {
 import axios from 'axios';
 import {useAuthStore} from '../store/useAuthStore';
 import {queryKeys} from '../services/queryKeys';
+import {IMAGE_PLACEHOLDER} from '../constants/images';
 
 export const eventCategoriesQueryKey = ['eventCategories'];
 export const ALL_EVENT_CATEGORY_PLACEHOLDER: EventCategoryApi = {
@@ -141,13 +142,14 @@ export const useEventDetailQuery = (eventId: string, categoryId?: string) => {
       }
 
       if (mainEventImages.length === 0) {
-        mainEventImages.push('URL_PLACEHOLDER');
+        mainEventImages.push(IMAGE_PLACEHOLDER);
       }
 
       const mainEventProcessed: ProcessedEventDetail = {
         id: data.mainEvent.id,
         title: data.mainEvent.event_title,
         location: data.mainEvent.location,
+        address: data.mainEvent.address,
         dateTimeFormatted: formatEventDateTime(
           data.mainEvent.event_start,
           data.mainEvent.event_end,

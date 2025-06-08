@@ -1,3 +1,4 @@
+import React from 'react';
 import {
   View,
   Text,
@@ -20,7 +21,8 @@ import EventItemCard from '../../../components/event/EventItemCard';
 import COLORS from '../../../constants/colors';
 import StyledText from '../../../components/common/StyledText';
 import ContentRenderer from '../../../components/common/ContentRenderer';
-import {CustomIcon} from '../../../components/common/CustomPhosporIcon';
+import ContactInfoItem from '../../../components/common/ContactInfoItem';
+import Icon from '@react-native-vector-icons/ionicons';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'EventDetail'>;
 
@@ -105,46 +107,86 @@ const EventDetailScreen = ({route, navigation}: Props) => {
         )}
 
         <View style={styles.infoSection}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 8,
+              marginBottom: 8,
+            }}>
+            <StyledText
+              style={{
+                ...styles.metaText,
+                color: COLORS.white,
+                backgroundColor: COLORS.primary,
+                paddingHorizontal: 8,
+                paddingVertical: 4,
+                borderRadius: 4,
+              }}>
+              {mainEvent.categoryName}
+            </StyledText>
+          </View>
           <StyledText style={styles.title}>{mainEvent.title}</StyledText>
           <View style={styles.metaContainer}>
-            <StyledText style={styles.metaText}>
-              {mainEvent.location}
-            </StyledText>
-            <StyledText style={styles.metaText}>
-              {mainEvent.dateTimeFormatted}
-            </StyledText>
-            {mainEvent.organizer && (
-              <>
+            <View style={styles.metaChild}>
+              <Icon name="location-outline" size={16} style={styles.metaIcon} />
+              <StyledText style={styles.metaText}>
+                {mainEvent.location}
+              </StyledText>
+            </View>
+            {mainEvent.address && (
+              <View style={styles.metaChild}>
+                <Icon
+                  name="location-outline"
+                  size={16}
+                  style={styles.metaIcon}
+                />
                 <StyledText style={styles.metaText}>
-                  Organizer Name :{' '}
-                  {mainEvent.organizer.name || 'Tidak diketahui'}
+                  {mainEvent.address}
                 </StyledText>
-
-                <StyledText style={styles.metaText}>
-                  Organizer Email :{' '}
-                  {mainEvent.organizer.email || 'Tidak diketahui'}
-                </StyledText>
-
-                <StyledText style={styles.metaText}>
-                  Organizer Phone :{' '}
-                  {mainEvent.organizer.phone
-                    ? mainEvent.organizer.phone.startsWith('+1')
-                      ? mainEvent.organizer.phone
-                      : `+1${mainEvent.organizer.phone}`
-                    : 'Tidak diketahui'}
-                </StyledText>
-              </>
+              </View>
             )}
+
+            <View style={styles.metaChild}>
+              <Icon name="calendar-outline" size={16} style={styles.metaIcon} />
+              <StyledText style={styles.metaText}>
+                {mainEvent.dateTimeFormatted}
+              </StyledText>
+            </View>
 
             {mainEvent.maxCapacity && (
               <>
-                <View
-                  style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
-                  <CustomIcon name="User" size={16} />
+                <View style={styles.metaChild}>
+                  <Icon name="people" size={16} style={styles.metaIcon} />
                   <StyledText style={styles.metaText}>
                     {mainEvent.maxCapacity}
                   </StyledText>
                 </View>
+              </>
+            )}
+            {mainEvent.organizer && (
+              <>
+                <ContactInfoItem
+                  type="phone"
+                  value={mainEvent.organizer.name || null}
+                  label="Organizer Name"
+                  icon="person-outline"
+                  disabled={true}
+                />
+
+                <ContactInfoItem
+                  type="email"
+                  value={mainEvent.organizer.email || null}
+                  label="Organizer Email"
+                  icon="mail-outline"
+                />
+
+                <ContactInfoItem
+                  type="phone"
+                  value={mainEvent.organizer.phone || null}
+                  label="Organizer Phone"
+                  icon="call-outline"
+                />
               </>
             )}
           </View>
@@ -269,6 +311,13 @@ const styles = StyleSheet.create({
   },
   metaSeparator: {
     color: COLORS.textSecondary,
+  },
+  metaChild: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 8,
+    maxWidth: '100%',
   },
 });
 

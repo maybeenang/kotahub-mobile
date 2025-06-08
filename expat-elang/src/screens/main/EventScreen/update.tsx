@@ -47,8 +47,8 @@ interface EventUpdateScreenProps
   extends NativeStackScreenProps<RootStackParamList, 'EventUpdate'> {}
 
 const formatDataForForm = (data: EventItemApi): UpdateEventPayload => {
-  const parsedStartDate = parseISO(data.event_start);
-  const parsedEndDate = parseISO(data.event_end);
+  const parsedStartDate = parseISO(data.event_start ? data.event_start : '');
+  const parsedEndDate = parseISO(data.event_end ? data.event_end : '');
 
   return {
     id: data.id,
@@ -251,12 +251,12 @@ const EventUpdateScreen = ({navigation, route}: EventUpdateScreenProps) => {
       <KeyboardAvoidingView
         style={styles.keyboardAvoid}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContentContainer}
-        keyboardShouldPersistTaps="handled">
-        <View style={styles.formContainer}>
-          <Text style={styles.screenTitle}>Edit Event</Text>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContentContainer}
+          keyboardShouldPersistTaps="handled">
+          <View style={styles.formContainer}>
+            <Text style={styles.screenTitle}>Edit Event</Text>
 
             <FormInput
               control={control}
@@ -281,27 +281,27 @@ const EventUpdateScreen = ({navigation, route}: EventUpdateScreenProps) => {
               }
             />
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Deskripsi Event *</Text>
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Deskripsi Event *</Text>
               {errors.description && (
                 <Text style={styles.errorText}>
                   {errors.description.message}
                 </Text>
               )}
-            <Controller
-              control={control}
-              name="description"
-              rules={{required: 'Deskripsi event harus diisi'}}
+              <Controller
+                control={control}
+                name="description"
+                rules={{required: 'Deskripsi event harus diisi'}}
                 render={({field: {onChange}}) => (
                   <RichTextEditor
                     initialContent={eventData.mainEvent.event_description}
                     onContentChange={onChange}
                     editorHeight={200}
                     disabled={updateMutation.isPending}
-                />
-              )}
-            />
-          </View>
+                  />
+                )}
+              />
+            </View>
 
             <FormDatePicker
               control={control}
@@ -354,7 +354,7 @@ const EventUpdateScreen = ({navigation, route}: EventUpdateScreenProps) => {
                   <NominatimPlacesInput
                     label="Lokasi *"
                     placeholder="Cari lokasi event"
-                  value={value}
+                    value={value}
                     error={errors.location?.message}
                     isDisabled={updateMutation.isPending}
                     onPlaceSelect={(data, details) => {
@@ -400,7 +400,7 @@ const EventUpdateScreen = ({navigation, route}: EventUpdateScreenProps) => {
               control={control}
               name="organizer_name"
               label="Nama Penyelenggara"
-                  placeholder="Contoh: Komunitas Developer XYZ"
+              placeholder="Contoh: Komunitas Developer XYZ"
               error={errors.organizer_name?.message}
               isDisabled={updateMutation.isPending}
             />
@@ -454,24 +454,24 @@ const EventUpdateScreen = ({navigation, route}: EventUpdateScreenProps) => {
               addNewImagesLabel="Tambah Gambar Baru"
             />
 
-          <TouchableOpacity
-            style={[
-              styles.submitButton,
+            <TouchableOpacity
+              style={[
+                styles.submitButton,
                 updateMutation.isPending && styles.submitButtonDisabled,
-            ]}
-            activeOpacity={0.8}
-            onPress={
+              ]}
+              activeOpacity={0.8}
+              onPress={
                 !updateMutation.isPending ? handleSubmit(onSubmit) : undefined
-            }
+              }
               disabled={updateMutation.isPending}>
-            {updateMutation.isPending ? (
-              <ActivityIndicator color={COLORS.white} size="small" />
-            ) : (
+              {updateMutation.isPending ? (
+                <ActivityIndicator color={COLORS.white} size="small" />
+              ) : (
                 <Text style={styles.submitButtonText}>Simpan Perubahan</Text>
-            )}
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+              )}
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

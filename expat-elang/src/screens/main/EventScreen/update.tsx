@@ -67,7 +67,11 @@ const formatDataForForm = (data: EventItemApi): UpdateEventPayload => {
     price: capitalizeFirstChar(data.price),
     organizer_name: data?.organizer_name || '',
     organizer_email: data?.organizer_email || '',
-    organizer_phone: data?.organizer_phone ? `+1${data.organizer_phone}` : '',
+    organizer_phone: data?.organizer_phone
+      ? data.organizer_phone.startsWith('+1')
+        ? data.organizer_phone
+        : `+1${data.organizer_phone}`
+      : '',
   };
 };
 

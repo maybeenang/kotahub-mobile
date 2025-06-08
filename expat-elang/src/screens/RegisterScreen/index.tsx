@@ -22,6 +22,7 @@ import {useLoadingOverlayStore} from '../../store/useLoadingOverlayStore';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../../navigation/types';
 import FormInput from '../../components/common/FormInput';
+import FormPasswordInput from '../../components/common/FormPasswordInput';
 import SubmitButton from '../../components/common/SubmitButton';
 import {Controller} from 'react-hook-form';
 
@@ -191,7 +192,7 @@ const RegisterScreen = ({navigation}: RegisterScreenProps) => {
             />
 
             {/* Password Input */}
-            <FormInput
+            <FormPasswordInput
               control={control}
               name="password"
               label="Password"
@@ -211,25 +212,21 @@ const RegisterScreen = ({navigation}: RegisterScreenProps) => {
               error={errors.password?.message}
               isDisabled={isRegistering}
               placeholder="Create a password"
-              secureTextEntry
-              autoCapitalize="none"
             />
 
             {/* Confirm Password Input */}
-            <FormInput
+            <FormPasswordInput
               control={control}
               name="confirm_password"
               label="Confirm Password"
               rules={{
                 required: 'Please confirm your password',
-                validate: value =>
+                validate: (value: any) =>
                   value === password || 'Passwords do not match',
               }}
               error={errors.confirm_password?.message}
               isDisabled={isRegistering}
               placeholder="Confirm your password"
-              secureTextEntry
-              autoCapitalize="none"
             />
 
             {/* Terms and Conditions Checkbox */}

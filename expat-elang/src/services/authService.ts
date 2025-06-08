@@ -89,12 +89,13 @@ export const registerApiCall = async (
       },
     );
 
-    if (response.data && response.data.status === '200') {
+    if (response.data) {
       return response.data.data;
-    } else {
-      throw new Error(response.data.message || 'Invalid response data');
     }
+
+    throw new Error(response.data?.message || 'Registration failed');
   } catch (error) {
+    console.error('Error during registration:', error);
     if (axios.isAxiosError<ApiErrorData>(error) && error.response) {
       throw new Error(error.response.data?.message || 'Registration failed');
     }

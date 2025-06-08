@@ -25,7 +25,6 @@ import COLORS from '../../../../constants/colors';
 import Icon from '@react-native-vector-icons/ionicons';
 import ErrorLabel from '../../../../components/common/ErrorLabel';
 import {IMAGE_AVATAR_PLACEHOLDER} from '../../../../constants/images';
-import {useAuthStore} from '../../../../store/useAuthStore';
 import {
   useMyProfileQuery,
   useUpdateProfileMutation,
@@ -43,7 +42,6 @@ interface EditProfileScreenProps
   extends NativeStackScreenProps<DrawerParamList, 'Profile'> {}
 
 const EditProfileScreen = ({navigation}: EditProfileScreenProps) => {
-  const {userSession, setUserSession} = useAuthStore();
   const mutation = useUpdateProfileMutation();
   const {
     data: profile,
@@ -93,7 +91,10 @@ const EditProfileScreen = ({navigation}: EditProfileScreenProps) => {
         await mutation.mutateAsync(payload);
       } catch (err) {
         console.error('Error updating profile:', err);
-        Alert.alert('Error', 'Gagal memperbarui profil. Silakan coba lagi.');
+        Alert.alert(
+          'Error',
+          err instanceof Error ? err.message : 'Gagal memperbarui profil.',
+        );
       } finally {
         hide();
       }
@@ -253,7 +254,7 @@ const EditProfileScreen = ({navigation}: EditProfileScreenProps) => {
                 <TextInput
                   style={[styles.input, errors.phone && styles.inputError]}
                   value={value}
-                  onChangeText={text => onChange(text.replace(/[^0-9]/g, ''))}
+                  onChangeText={text => onChange(text)}
                   onBlur={onBlur}
                   placeholder="Masukkan nomor telepon"
                   placeholderTextColor={COLORS.greyDark}

@@ -20,7 +20,6 @@ import {useAuthMutations} from '../../hooks/useAuthMutations';
 import {useLoadingOverlayStore} from '../../store/useLoadingOverlayStore';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../../navigation/types';
-import {useRedirectStore} from '../../store/useRedirectStore';
 
 interface LoginScreenV1Props
   extends NativeStackScreenProps<RootStackParamList, 'LoginV1'> {}

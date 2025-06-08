@@ -240,9 +240,10 @@ const NominatimPlacesInput: React.FC<NominatimPlacesInputProps> = ({
         addressdetails: '1', // Meminta detail alamat
         limit: '7', // Jumlah saran yang diinginkan
       });
-      if (countryCodes) {
-        params.append('countrycodes', countryCodes);
-      }
+
+      // if (countryCodes) {
+      //   params.append('countrycodes', countryCodes);
+      // }
       // Opsional: tambahkan 'accept-language': 'id' di header untuk preferensi bahasa Indonesia jika didukung
       // params.append('accept-language', 'id,en'); // Tidak semua instance Nominatim mendukung ini via param
 

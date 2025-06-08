@@ -16,7 +16,6 @@ import type {
   ForgotPasswordApiResponse,
 } from '../types/auth';
 import {useShallow} from 'zustand/react/shallow';
-import {queryKeys} from '../services/queryKeys';
 
 export const useAuthMutations = () => {
   const {setAuthState, clearAuthState} = useAuthStore(

@@ -14,7 +14,7 @@ export const useMyProfileQuery = () => {
   return useQuery<ProfileResponse, Error, Profile>({
     queryKey: queryKeys.profile.all,
     queryFn: profileService.getProfile,
-    staleTime: Infinity,
+    staleTime: 0,
     enabled: isLoggedIn,
     select: data => {
       return data.data;

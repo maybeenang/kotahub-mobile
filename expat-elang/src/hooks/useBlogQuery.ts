@@ -1,4 +1,4 @@
-import {useInfiniteQuery, useQuery} from '@tanstack/react-query';
+import {QueryKey, useInfiniteQuery, useQuery} from '@tanstack/react-query';
 import {
   fetchBlogCategoriesApi,
   fetchBlogPostDetailApi,
@@ -21,7 +21,7 @@ export const useBlogPostsInfinite = (category?: string) => {
     BlogListApiResponse,
     Error,
     ProcessedBlogPost[],
-    readonly ['blog', 'posts', string],
+    QueryKey,
     number
   >({
     queryKey: queryKeys.blogKeys.posts(category),
@@ -43,7 +43,7 @@ export const useBlogPostsInfinite = (category?: string) => {
             author: post.created_by,
             date: formatDate(post.created_date),
             categories: post.categories
-              .split(',')
+              ?.split(',')
               .map(cat => cat.trim())
               .filter(cat => cat),
             imageUrl: post.image_feature?.img_url ?? null,
@@ -96,7 +96,7 @@ export const useBlogPostDetail = (slug: string) => {
         author: data.mainPost.created_by,
         date: formatDate(data.mainPost.created_date),
         categories: data.mainPost.categories
-          .split(',')
+          ?.split(',')
           .map(cat => cat.trim())
           .filter(cat => cat),
         imageUrl: data.mainPost.image_feature?.img_url ?? null,
@@ -111,7 +111,7 @@ export const useBlogPostDetail = (slug: string) => {
           author: post.created_by,
           date: formatDate(post.created_date),
           categories: post.categories
-            .split(',')
+            ?.split(',')
             .map(cat => cat.trim())
             .filter(cat => cat),
           imageUrl: post.image_feature?.img_url ?? null,
@@ -140,7 +140,7 @@ export const useBlogSearch = (query: string) => {
         author: post.created_by,
         date: formatDate(post.created_date),
         categories: post.categories
-          .split(',')
+          ?.split(',')
           .map(cat => cat.trim())
           .filter(cat => cat),
         imageUrl: post.image_feature?.img_url ?? null,

@@ -72,13 +72,13 @@ export const fetchEventItemsApi = async (
 
   let endpoint = EVENT_ENDPOINT;
 
-  if (filter.categories === MY_EVENT_CATEGORY.id && isLoggedIn) {
+  if (filter.categories === MY_EVENT_CATEGORY.name && isLoggedIn) {
     endpoint = EVENT_ADMIN_ENDPOINT;
     // delete categories from params
     delete params.categories;
   }
 
-  if (filter.categories === ALL_EVENT_CATEGORY_PLACEHOLDER.id) {
+  if (filter.categories === ALL_EVENT_CATEGORY_PLACEHOLDER.name) {
     delete params.categories;
   }
 

@@ -78,7 +78,7 @@ const EventScreen = ({
     error: errorEvents,
     refetch: refetchEvents,
   } = useEventItemsInfinite({
-    categories: activeCategory?.id,
+    categories: activeCategory?.name,
     search: debouncedSearch,
   });
 

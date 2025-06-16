@@ -76,33 +76,18 @@ jobs:
           NODE_ENV: production
         continue-on-error: false
 
-      - name: Get Version
-        id: get_version
-        run: |
-          cd expat-elang
-          VERSION=$(node -p "require('./package.json').version")
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+      - name: Get current date and time
+        id: get_datetime
+        run: echo "DATETIME=$(date +'%Y-%m-%d-%H-%M')" >> $GITHUB_OUTPUT
 
       - name: Create Release
         uses: softprops/action-gh-release@v2.2.2
         with:
-          name: Release EXPAT v${{ steps.get_version.outputs.version }}
-          tag_name: v${{ steps.get_version.outputs.version }}-expat
+          name: Release EXPAT ${{ steps.get_datetime.outputs.DATETIME }}
+          tag_name: v${{ steps.get_datetime.outputs.DATETIME }}-expat
           files: |
             expat-elang/android/app/build/outputs/apk/dev/release/*.apk
             expat-elang/android/app/build/outputs/apk/prod/release/*.apk
           generate_release_notes: true
           draft: false
           prerelease: false
-
-      - name: Increment Version
-        run: |
-          cd expat-elang
-          npm version patch --no-git-tag-version
-          git config --global user.name 'GitHub Actions'
-          git config --global user.email 'github-actions@github.com'
-          git add package.json
-          git commit -m "Bump version to $(node -p "require('./package.json').version")"
-          git push
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

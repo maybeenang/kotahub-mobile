@@ -16,6 +16,8 @@ import {
   formatContentHtml,
   getReplyCount,
   adminForumReplyApi,
+  deleteForumReplyApi,
+  fetchReplyDataApi,
 } from '../services/forumService';
 import type {
   ForumCategoryApi,
@@ -267,12 +269,50 @@ export const useForumReplyMutation = () => {
       await queryClient.invalidateQueries({
         queryKey: queryKeys.forumKeys.detail(variables.id_forum),
       });
+
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.forumKeys.all,
+      });
     },
     onError: error => {
       if (error instanceof AxiosError) {
         console.error('Error replying to forum:', error.response?.data);
       }
       console.error('Error replying to forum:', error);
+    },
+  });
+};
+
+export const useForumReplyDataQuery = (forumId: string) => {
+  return useQuery({
+    queryKey: queryKeys.forumKeys.replyData(forumId),
+    queryFn: () => fetchReplyDataApi(forumId),
+  });
+};
+
+export const useForumDeleteReplyMutation = (forumId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (replyId: string) => deleteForumReplyApi(replyId),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.forumKeys.replyData(forumId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.forumKeys.detail(forumId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.forumKeys.all,
+        }),
+      ]);
+    },
+    onError: error => {
+      if (error instanceof AxiosError) {
+        console.error('Error deleting forum reply:', error.response?.data);
+      }
+      console.error('Error deleting forum reply:', error);
     },
   });
 };

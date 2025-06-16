@@ -30,11 +30,9 @@ import type {
   RentalFilterParams,
 } from '../types/rental';
 import NUMBER from '../constants/number';
-import {useAuthStore} from '../store/useAuthStore';
 import axios from 'axios';
 import {IMAGE_PLACEHOLDER} from '../constants/images';
 import {queryKeys} from '../services/queryKeys';
-import {getImageEventThumbnail} from '../services/eventService';
 
 export const RECOMMENDATION_CATEGORY: RentalCategory = {
   value: 'all',
@@ -71,7 +69,7 @@ export const useRentalItemsInfinite = (filter: RentalFilterParams) => {
     QueryKey,
     number
   >({
-    queryKey: queryKeys.rentalKeys.items(filter.categories, filter),
+    queryKey: queryKeys.rentalKeys.items(filter.category, filter),
     queryFn: ({pageParam}) => fetchRentalItemsApi({pageParam}, filter),
     initialPageParam: 1,
     staleTime: 5 * 60 * 1000, // 5 minutes

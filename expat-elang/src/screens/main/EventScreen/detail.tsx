@@ -9,6 +9,9 @@ import {
   Dimensions,
   StatusBar,
   ScrollView,
+  Linking,
+  Alert,
+  TouchableOpacity,
 } from 'react-native';
 import Swiper from 'react-native-swiper';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
@@ -35,6 +38,21 @@ const EventDetailScreen = ({route, navigation}: Props) => {
     eventId,
     categoryId,
   );
+
+  const handleOpenMap = (query: string) => {
+    const encodedAddress = encodeURIComponent(query);
+    const url = `geo:0,0?q=${encodedAddress}`;
+
+    try {
+      Linking.openURL(url);
+    } catch (e) {
+      console.error('Failed to open map:', e);
+      Alert.alert(
+        'Error',
+        'Tidak dapat membuka peta. Pastikan aplikasi peta terpasang.',
+      );
+    }
+  };
 
   if (isLoading) {
     return <LoadingScreen />;
@@ -133,6 +151,27 @@ const EventDetailScreen = ({route, navigation}: Props) => {
               <StyledText style={styles.metaText}>
                 {mainEvent.location}
               </StyledText>
+              <TouchableOpacity
+                style={{
+                  backgroundColor: COLORS.white,
+                  borderColor: COLORS.primary,
+                  borderWidth: 1,
+                  paddingHorizontal: 8,
+                  paddingVertical: 4,
+                  borderRadius: 4,
+                }}
+                onPress={() => handleOpenMap(mainEvent.location)}>
+                <StyledText
+                  style={[
+                    styles.metaText,
+                    {
+                      color: COLORS.primary,
+                      fontSize: 14,
+                    },
+                  ]}>
+                  Direction
+                </StyledText>
+              </TouchableOpacity>
             </View>
             {mainEvent.address && (
               <View style={styles.metaChild}>

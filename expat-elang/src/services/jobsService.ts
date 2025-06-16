@@ -192,11 +192,14 @@ export const adminCreateJobApi = (
       formdata.append(key, value);
     });
 
+    console.log('Creating job with payload:', payload);
+
     return apiClient.post(JOBS_CREATE_ENDPOINT, formdata, {
       headers: {'Content-Type': 'multipart/form-data'},
     });
   } catch (error) {
     if (axios.isAxiosError(error) && error.response) {
+      console.error('Axios error response:', error.response.data);
       throw new Error(error.response.data?.message || 'Failed to create job');
     }
     throw new Error('Network error or failed to connect');

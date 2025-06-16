@@ -3,12 +3,19 @@ import {StyleSheet, TextInput, TouchableOpacity, View} from 'react-native';
 import COLORS from '../../../constants/colors';
 import NUMBER from '../../../constants/number';
 import Icon from '@react-native-vector-icons/ionicons';
-import {CustomIcon} from '../../common/CustomPhosporIcon';
+import {CustomIcon, IconName} from '../../common/CustomPhosporIcon';
 import {RootStackParamList} from '../../../navigation/types';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useNavigation} from '@react-navigation/native';
 import {useAuthStore} from '../../../store/useAuthStore';
 import {useRedirectStore} from '../../../store/useRedirectStore';
+
+interface ActionItem {
+  onPress: () => void | Promise<void>;
+  icon?: IconName; // Nama ikon dari library Anda (misal: 'pencil-outline', 'trash-outline')
+  iconColor?: string;
+  disabled?: boolean;
+}
 
 interface SearchHeaderProps {
   searchPlaceholder?: string;
@@ -18,6 +25,7 @@ interface SearchHeaderProps {
   handleSearchChange?: (text: string) => void;
   searchable?: boolean; // Optional prop to control searchability
   handleSearchPress?: () => void; // Optional prop for search press action
+  leftActions?: ActionItem[]; // Optional prop for left action
 }
 
 const DrawerSearchHeader = ({
@@ -27,6 +35,7 @@ const DrawerSearchHeader = ({
   showCreateButton = true,
   handleSearchChange = () => {}, // Default to a no-op function
   handleSearchPress = () => {}, // Default to a no-op function
+  leftActions = [], // Default to an empty array
 }: SearchHeaderProps) => {
   const navigation = useNavigation<NativeStackNavigationProp<any, any>>();
 
@@ -88,6 +97,20 @@ const DrawerSearchHeader = ({
         </View>
       </View>
       <View style={styles.buttonContainer}>
+        {leftActions.map((action, index) => (
+          <TouchableOpacity
+            key={index}
+            onPress={action.onPress}
+            disabled={action.disabled}>
+            {action.icon && (
+              <CustomIcon
+                name={action.icon}
+                size={25}
+                color={action.iconColor || COLORS.primary}
+              />
+            )}
+          </TouchableOpacity>
+        ))}
         {showCreateButton && (
           <TouchableOpacity onPress={handleCreatePress}>
             <CustomIcon name="Plus" size={25} color={COLORS.primary} />

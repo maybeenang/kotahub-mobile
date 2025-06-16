@@ -18,7 +18,10 @@ import type {
   UpdateRentalFormData,
 } from '../types/rental';
 import apiClient from './authService';
-import {MY_RENTAL_CATEGORY} from '../hooks/useRentalQuery';
+import {
+  MY_RENTAL_CATEGORY,
+  RECOMMENDATION_CATEGORY,
+} from '../hooks/useRentalQuery';
 import {useAuthStore} from '../store/useAuthStore';
 import {qss} from '../utils/helpers';
 
@@ -62,19 +65,25 @@ export const fetchRentalItemsApi = async (
     search: filter.search || '',
   };
 
-  if (filter.categories === MY_RENTAL_CATEGORY.value && isLoggedIn) {
+  if (filter.category === MY_RENTAL_CATEGORY.value && isLoggedIn) {
     endpoint = RENTAL_ADMIN_ENDPOINT;
   }
 
+  console.log('Fetching rental items with filter:', filter);
+  console.log(filter.category);
+  console.log(RECOMMENDATION_CATEGORY.value !== filter.category);
+  console.log(MY_RENTAL_CATEGORY.value !== filter.category);
+
   if (
-    filter.categories &&
-    filter.categories !== 'all' &&
-    filter.categories !== MY_RENTAL_CATEGORY.value
+    filter.category &&
+    filter.category !== RECOMMENDATION_CATEGORY.value &&
+    filter.category !== MY_RENTAL_CATEGORY.value
   ) {
-    params.categories = filter.categories;
+    params.category = filter.category;
   }
 
   try {
+    console.log(params);
     const response = await apiClient.get<RentalListApiResponse>(endpoint, {
       params,
     });

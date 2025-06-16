@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect} from 'react';
 import {
   View,
   Text,
@@ -30,23 +30,25 @@ import FormDropdown from '../../../components/common/FormDropdown';
 import FormDatePicker from '../../../components/common/FormDatePicker';
 import SubmitButton from '../../../components/common/SubmitButton';
 import NominatimPlacesInput from '../../../components/common/NominatimPlacesInput';
+import RichTextEditor from '../../../components/common/RichTextEditor';
+import FormPhoneInput from '../../../components/common/FormPhoneInput';
 
 interface JobsUpdateScreenProps
-  extends NativeStackScreenProps<RootStackParamList, 'JobUpdate'> {} // Use 'JobUpdate' route name
+  extends NativeStackScreenProps<RootStackParamList, 'JobUpdate'> {}
 
 const JobUpdateScreen = ({navigation, route}: JobsUpdateScreenProps) => {
-  const {jobId, categoryId} = route.params; // Get jobId from navigation parameters
+  const {jobId, categoryId} = route.params;
 
   const {
     isLoading: isLoadingOptions,
     paidStatus: paidStatusOptions,
-    companies: companyOptions,
     currencies: currencyOptions,
+    salaryTypes,
     error: errorOptions,
   } = useAllJobOptions();
 
   const {
-    data: jobDetail, // This will be of type JobItemApi (raw API data)
+    data: jobDetail,
     isLoading: isLoadingDetail,
     error: errorDetail,
     refetch: refetchDetail,
@@ -56,37 +58,31 @@ const JobUpdateScreen = ({navigation, route}: JobsUpdateScreenProps) => {
     control,
     handleSubmit,
     reset,
-    formState: {errors, isSubmitting},
+    formState: {errors},
     setValue,
+    watch,
   } = useForm<UpdateJobPayload>();
 
-  // --- Placeholder for Update Mutation ---
   const updateMutation = useJobUpdateMutation();
-
   const {hide, show} = useLoadingOverlayStore();
 
-  // --- State for Date Picker ---
-  const [_, setDate] = useState(new Date());
+  // Watch salary type for conditional validation
+  const watchedSalaryType = watch('salary_tipe');
 
-  // --- Effect to Populate Form with Detail Data ---
   useEffect(() => {
-    // Only reset form when detail data is available and options might be ready
     if (jobDetail) {
-      console.log('Populating form with:', jobDetail);
-      // Reset the form with fetched values
       reset({
-        id: jobDetail.id, // API gives ID, RHF state needs ID
+        id: jobDetail.id,
         jobs_slug: jobDetail.jobs_slug,
         jobs_title: jobDetail.jobs_judul,
-        id_company: jobDetail.id_company, // API gives ID, RHF state needs ID
-        status_paid: jobDetail.is_paid ?? '0', // Use '0' if is_paid is null
+        status_paid: jobDetail.is_paid ?? '0',
         jobs_desc: jobDetail.jobs_desc,
-        salary_currency: jobDetail.salary_currency ?? 'Rp', // Default to Rp if null
+        salary_currency: jobDetail.salary_currency ?? 'Rp',
+        salary_tipe: jobDetail.salary_tipe ?? 'MONTHLY',
         salary_range_start: jobDetail.salary_range_start ?? '',
         salary_range_end: jobDetail.salary_range_end ?? '',
-        jobs_post_exp_date: jobDetail.jobs_post_exp_date
-          ? jobDetail.jobs_post_exp_date.split(' ')[0] // Extract YYYY-MM-DD part
-          : '',
+        jobs_post_exp_date: jobDetail.jobs_post_exp_date ?? '',
+        jobs_location: jobDetail.jobs_location_city,
         jobs_location_city: jobDetail.jobs_location_city,
         jobs_location_state: jobDetail.jobs_location_state,
         jobs_location_country: jobDetail.jobs_location_country,
@@ -94,51 +90,34 @@ const JobUpdateScreen = ({navigation, route}: JobsUpdateScreenProps) => {
         contact_info_email: jobDetail.contact_info_email ?? '',
         contact_info_web: jobDetail.contact_info_web ?? '',
       });
-
-      // Set initial date for the picker if expiry date exists
-      if (jobDetail.jobs_post_exp_date) {
-        try {
-          // Attempt to parse the date part only
-          const datePart = jobDetail.jobs_post_exp_date.split(' ')[0];
-          const parsedDate = new Date(datePart);
-          if (!isNaN(parsedDate.getTime())) {
-            setDate(parsedDate);
-          }
-        } catch (e) {
-          console.error('Error parsing expiry date for picker:', e);
-        }
-      }
     }
-  }, [jobDetail, reset]); // Re-run ONLY when jobDetail data changes
+  }, [jobDetail, reset]);
 
-  // --- Submit Handler ---
   const onSubmit: SubmitHandler<UpdateJobPayload> = async data => {
-    console.log('Form Data for Update:', data);
     show();
     try {
-      // Call the UPDATE mutation
-      await updateMutation.mutateAsync(data); // Send updated data
+      await updateMutation.mutateAsync(data);
       Alert.alert('Success', 'Job berhasil diperbarui', [
         {
           text: 'OK',
-          // Navigate back or to detail screen after update
           onPress: () => navigation.goBack(),
         },
       ]);
-    } catch (e) {
+    } catch (e: any) {
       console.error('Error updating job:', e);
-      Alert.alert('Error', 'Gagal memperbarui lowongan. Silakan coba lagi.');
+      Alert.alert(
+        'Error',
+        e.response?.data?.message || 'Gagal memperbarui lowongan',
+      );
     } finally {
       hide();
     }
   };
 
-  // --- Render Loading/Error for Initial Data ---
   if (isLoadingOptions || isLoadingDetail) {
     return <LoadingScreen text="Memuat data lowongan..." />;
   }
 
-  // Handle error fetching detail OR options
   const combinedError = errorOptions || errorDetail;
   if (combinedError) {
     return (
@@ -149,8 +128,8 @@ const JobUpdateScreen = ({navigation, route}: JobsUpdateScreenProps) => {
       />
     );
   }
-  // Ensure options are loaded before rendering dropdowns
-  if (!paidStatusOptions || !companyOptions || !currencyOptions) {
+
+  if (!paidStatusOptions || !currencyOptions || !salaryTypes) {
     return <LoadingScreen text="Memuat opsi..." />;
   }
 
@@ -167,146 +146,114 @@ const JobUpdateScreen = ({navigation, route}: JobsUpdateScreenProps) => {
           <View style={styles.formContainer}>
             <Text style={styles.screenTitle}>Edit Lowongan</Text>
 
-            {/* Status Dropdown */}
-            <FormDropdown
-              control={control}
-              name="status_paid"
-              label="Status Publikasi *"
-              options={paidStatusOptions}
-              rules={{required: 'Status publikasi harus dipilih'}}
-              error={errors.status_paid?.message}
-              isDisabled={isSubmitting}
-              placeholder="Pilih Status (Free/Paid)"
-            />
-
-            {/* Company Dropdown */}
-            <FormDropdown
-              control={control}
-              name="id_company"
-              label="Perusahaan *"
-              options={companyOptions as any[]}
-              rules={{required: 'Silahkan pilih perusahaan'}}
-              error={errors.id_company?.message}
-              isDisabled={isSubmitting}
-              placeholder="Pilih Perusahaan"
-            />
-
-            {/* Jobs Title */}
             <FormInput
               control={control}
               name="jobs_title"
               label="Judul Lowongan *"
               rules={{required: 'Judul lowongan harus diisi'}}
               error={errors.jobs_title?.message}
-              isDisabled={isSubmitting}
+              isDisabled={updateMutation.isPending}
               placeholder="Contoh: Senior React Native Developer"
             />
 
-            {/* Jobs Description */}
-            <FormInput
+            <Text style={styles.label}>Deskripsi Pekerjaan *</Text>
+            <Controller
               control={control}
               name="jobs_desc"
-              label="Deskripsi Pekerjaan *"
               rules={{required: 'Deskripsi pekerjaan harus diisi'}}
-              error={errors.jobs_desc?.message}
-              isDisabled={isSubmitting}
-              placeholder="Jelaskan tanggung jawab, kualifikasi, dll."
-              multiline={true}
-              numberOfLines={5}
+              render={({field: {onChange}}) => (
+                <RichTextEditor
+                  initialContent={jobDetail?.jobs_desc || ''}
+                  onContentChange={onChange}
+                  editorHeight={200}
+                  disabled={updateMutation.isPending}
+                />
+              )}
             />
 
-            {/* Salary Section */}
-            <View style={styles.salaryRow}>
-              {/* Salary Currency Dropdown */}
-              <View style={[styles.inputGroup, styles.salaryCurrency]}>
-                <FormDropdown
-                  control={control}
-                  name="salary_currency"
-                  label="Mata Uang"
-                  options={currencyOptions}
-                  error={errors.salary_currency?.message}
-                  isDisabled={isSubmitting}
-                  placeholder="Pilih Mata Uang"
-                />
-              </View>
-              {/* Salary Range Start */}
-              <View style={[styles.inputGroup, styles.salaryRange]}>
-                <FormInput
-                  control={control}
-                  name="salary_range_start"
-                  label="Gaji Mulai"
-                  rules={{pattern: {value: /^[0-9]*$/, message: 'Hanya angka'}}}
-                  error={errors.salary_range_start?.message}
-                  isDisabled={isSubmitting}
-                  placeholder="Contoh: 5000"
-                  keyboardType="numeric"
-                />
-              </View>
-              {/* Salary Range End */}
-              <View style={[styles.inputGroup, styles.salaryRange]}>
-                <FormInput
-                  control={control}
-                  name="salary_range_end"
-                  label="Gaji Akhir"
-                  rules={{pattern: {value: /^[0-9]*$/, message: 'Hanya angka'}}}
-                  error={errors.salary_range_end?.message}
-                  isDisabled={isSubmitting}
-                  placeholder="Contoh: 7000"
-                  keyboardType="numeric"
-                />
-              </View>
-            </View>
-
-            {/* Jobs Post Exp Date */}
-            <FormDatePicker
+            <FormDropdown
               control={control}
-              name="jobs_post_exp_date"
-              label="Tanggal Kadaluarsa *"
-              rules={{required: 'Tanggal kadaluarsa harus diisi'}}
-              error={errors.jobs_post_exp_date?.message}
-              isDisabled={isSubmitting}
-              placeholder="Pilih Tanggal"
-              mode="date"
-              minimumDate={new Date()}
+              name="salary_currency"
+              label="Salary Currency *"
+              options={currencyOptions}
+              rules={{required: 'Mata uang harus dipilih'}}
+              error={errors.salary_currency?.message}
+              isDisabled={updateMutation.isPending}
+              placeholder="Pilih Mata Uang"
             />
+
+            <FormDropdown
+              control={control}
+              name="salary_tipe"
+              label="Salary Type *"
+              options={(salaryTypes || []).map(type => ({
+                label: type.label,
+                value: type.id,
+              }))}
+              rules={{required: 'Salary type harus dipilih'}}
+              error={errors.salary_tipe?.message}
+              isDisabled={updateMutation.isPending}
+              placeholder="Pilih Salary Type"
+            />
+
+            {watchedSalaryType !== 'DOE' && (
+              <View style={styles.salaryRow}>
+                <View style={[styles.inputGroup, styles.salaryRange]}>
+                  <FormInput
+                    control={control}
+                    name="salary_range_start"
+                    label="Gaji Mulai *"
+                    rules={{required: 'Gaji mulai harus diisi'}}
+                    error={errors.salary_range_start?.message}
+                    isDisabled={updateMutation.isPending}
+                    placeholder="Contoh: 5000"
+                    keyboardType="numeric"
+                  />
+                </View>
+                <View style={[styles.inputGroup, styles.salaryRange]}>
+                  <FormInput
+                    control={control}
+                    name="salary_range_end"
+                    label="Gaji Akhir *"
+                    rules={{required: 'Gaji akhir harus diisi'}}
+                    error={errors.salary_range_end?.message}
+                    isDisabled={updateMutation.isPending}
+                    placeholder="Contoh: 7000"
+                    keyboardType="numeric"
+                  />
+                </View>
+              </View>
+            )}
 
             <Controller
               control={control}
-              name="jobs_location_city"
-              rules={{required: 'Kota harus diisi'}}
+              name="jobs_location"
+              rules={{required: 'Lokasi pekerjaan harus diisi'}}
               render={({field: {onChange, value}}) => (
                 <NominatimPlacesInput
                   label="Lokasi Pekerjaan *"
                   placeholder="Cari lokasi pekerjaan"
                   value={value}
-                  error={errors.jobs_location_city?.message}
-                  isDisabled={isSubmitting}
+                  error={errors.jobs_location?.message}
+                  isDisabled={updateMutation.isPending}
                   onPlaceSelect={(data, details) => {
                     if (details) {
-                      // Use the formatted address data from getDetailAddress
+                      onChange(details.formatted_address || data.description);
                       if (details.formattedAddress) {
                         const addressInfo = details.formattedAddress;
-
-                        // Set city
                         if (addressInfo.city) {
-                          onChange(addressInfo.city);
-                          // Also update state and country
-                          if (addressInfo.state) {
-                            setValue('jobs_location_state', addressInfo.state);
-                          }
-                          if (addressInfo.country) {
-                            setValue(
-                              'jobs_location_country',
-                              addressInfo.country,
-                            );
-                          } else {
-                            setValue('jobs_location_country', 'Indonesia');
-                          }
-                        } else if (data.description) {
-                          onChange(data.description);
+                          setValue('jobs_location_city', addressInfo.city);
+                        }
+                        if (addressInfo.state) {
+                          setValue('jobs_location_state', addressInfo.state);
+                        }
+                        if (addressInfo.country) {
+                          setValue(
+                            'jobs_location_country',
+                            addressInfo.country,
+                          );
                         }
                       } else if (details.address_components) {
-                        // Fallback to previous implementation
                         const cityComponent = details.address_components.find(
                           (component: any) =>
                             component.types.includes('locality') ||
@@ -314,39 +261,34 @@ const JobUpdateScreen = ({navigation, route}: JobsUpdateScreenProps) => {
                               'administrative_area_level_2',
                             ),
                         );
-
                         const stateComponent = details.address_components.find(
                           (component: any) =>
                             component.types.includes(
                               'administrative_area_level_1',
                             ),
                         );
-
                         const countryComponent =
                           details.address_components.find((component: any) =>
                             component.types.includes('country'),
                           );
 
                         if (cityComponent) {
-                          onChange(cityComponent.long_name);
-                        } else if (data.description) {
-                          onChange(data.description);
+                          setValue(
+                            'jobs_location_city',
+                            cityComponent.long_name,
+                          );
                         }
-
                         if (stateComponent) {
                           setValue(
                             'jobs_location_state',
                             stateComponent.long_name,
                           );
                         }
-
                         if (countryComponent) {
                           setValue(
                             'jobs_location_country',
                             countryComponent.long_name,
                           );
-                        } else {
-                          setValue('jobs_location_country', 'Indonesia'); // Default to Indonesia
                         }
                       }
                     } else if (data && data.description) {
@@ -357,50 +299,70 @@ const JobUpdateScreen = ({navigation, route}: JobsUpdateScreenProps) => {
               )}
             />
 
-            {/* Provinsi - ReadOnly */}
+            <FormDatePicker
+              control={control}
+              name="jobs_post_exp_date"
+              label="Tanggal Kadaluarsa *"
+              rules={{required: 'Tanggal kadaluarsa harus diisi'}}
+              error={errors.jobs_post_exp_date?.message}
+              isDisabled={updateMutation.isPending}
+              placeholder="Pilih Tanggal & Waktu"
+              mode="datetime"
+              minimumDate={new Date()}
+            />
+
+            <FormInput
+              control={control}
+              name="jobs_location_city"
+              label="City *"
+              rules={{required: 'City harus diisi'}}
+              error={errors.jobs_location_city?.message}
+              isDisabled={updateMutation.isPending}
+              readOnly
+            />
+
             <FormInput
               control={control}
               name="jobs_location_state"
               label="Provinsi Lokasi *"
-              rules={{required: 'Provinsi harus diisi'}}
+              rules={{required: 'Provinsi Lokasi harus diisi'}}
               error={errors.jobs_location_state?.message}
               isDisabled={updateMutation.isPending}
+              readOnly
             />
 
-            {/* Negara - ReadOnly */}
             <FormInput
               control={control}
               name="jobs_location_country"
               label="Negara Lokasi *"
-              rules={{required: 'Negara harus diisi'}}
+              rules={{required: 'Negara Lokasi harus diisi'}}
               error={errors.jobs_location_country?.message}
               isDisabled={updateMutation.isPending}
+              readOnly
             />
 
-            {/* Contact Info Inputs */}
-            <FormInput
+            <FormPhoneInput
               control={control}
               name="contact_info_phone"
-              label="Telepon Kontak"
+              label="Telepon Kontak *"
+              rules={{required: 'Kontak telepon harus diisi'}}
               error={errors.contact_info_phone?.message}
-              isDisabled={isSubmitting}
+              isDisabled={updateMutation.isPending}
               placeholder="Contoh: 628123456789"
-              keyboardType="phone-pad"
             />
 
             <FormInput
               control={control}
               name="contact_info_email"
-              label="Email Kontak *"
+              label="Email Kontak"
               rules={{
-                required: 'Email kontak harus diisi',
                 pattern: {
-                  value: /^\S+@\S+$/i,
-                  message: 'Format email tidak valid',
+                  value: /\S+@\S+\.\S+/,
+                  message: 'Email tidak valid',
                 },
               }}
               error={errors.contact_info_email?.message}
-              isDisabled={isSubmitting}
+              isDisabled={updateMutation.isPending}
               placeholder="Contoh: hr@perusahaan.com"
               keyboardType="email-address"
               autoCapitalize="none"
@@ -411,16 +373,15 @@ const JobUpdateScreen = ({navigation, route}: JobsUpdateScreenProps) => {
               name="contact_info_web"
               label="Website Kontak"
               error={errors.contact_info_web?.message}
-              isDisabled={isSubmitting}
+              isDisabled={updateMutation.isPending}
               placeholder="Contoh: https://perusahaan.com/karir"
               keyboardType="url"
               autoCapitalize="none"
             />
 
-            {/* Submit Button */}
             <SubmitButton
               onPress={handleSubmit(onSubmit)}
-              isLoading={isSubmitting}
+              isLoading={updateMutation.isPending}
               label="Simpan Perubahan"
             />
           </View>
@@ -431,7 +392,6 @@ const JobUpdateScreen = ({navigation, route}: JobsUpdateScreenProps) => {
 };
 
 const styles = StyleSheet.create({
-  // ... (semua style lain sama seperti Create Screen) ...
   safeArea: {flex: 1, backgroundColor: COLORS.white},
   scrollView: {flex: 1},
   scrollContentContainer: {paddingBottom: 30},
@@ -443,110 +403,22 @@ const styles = StyleSheet.create({
     marginBottom: 25,
     textAlign: 'center',
   },
-  inputGroup: {marginBottom: 15}, // Kurangi margin bottom sedikit
+  inputGroup: {
+    marginBottom: 20,
+  },
   label: {
     fontSize: 14,
     fontFamily: 'Roboto-Medium',
     color: COLORS.textSecondary,
-    marginBottom: 6,
+    marginBottom: 8,
   },
-  input: {
-    borderWidth: 1,
-    borderColor: COLORS.greyMedium,
-    borderRadius: 8,
-    paddingHorizontal: 15,
-    paddingVertical: Platform.OS === 'ios' ? 14 : 10,
-    fontSize: 15,
-    fontFamily: 'Roboto-Regular',
-    color: COLORS.textPrimary,
-    backgroundColor: COLORS.white,
-  },
-  textArea: {height: 120, paddingTop: 12},
-  dropdownPlaceholder: {
-    borderWidth: 1,
-    borderColor: COLORS.greyMedium,
-    borderRadius: 8,
-    paddingHorizontal: 15,
-    height: Platform.OS === 'ios' ? 50 : 48,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: COLORS.white,
-  },
-  dropdownText: {
-    fontSize: 15,
-    fontFamily: 'Roboto-Regular',
-    color: COLORS.textPrimary,
-  },
-  // --- Style Dropdown dari react-native-element-dropdown ---
-  dropdown: {
-    height: Platform.OS === 'ios' ? 50 : 48,
-    borderColor: COLORS.greyMedium,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    backgroundColor: COLORS.white,
-  },
-  dropdownFocus: {borderColor: COLORS.primary},
-  dropdownSmall: {
-    height: Platform.OS === 'ios' ? 48 : 46,
-    paddingHorizontal: 6,
-  },
-  icon: {marginRight: 5},
-  iconSmall: {marginRight: 4},
-  placeholderStyle: {
-    fontSize: 15,
-    fontFamily: 'Roboto-Regular',
-    color: COLORS.greyDark,
-    marginLeft: 10,
-  },
-  selectedTextStyle: {
-    fontSize: 15,
-    fontFamily: 'Roboto-Regular',
-    color: COLORS.textPrimary,
-    marginLeft: 10,
-  },
-  iconStyle: {width: 20, height: 20},
-  inputSearchStyle: {height: 40, fontSize: 15, fontFamily: 'Roboto-Regular'},
-  // ---------------------------------------------------------
-  salaryRow: {flexDirection: 'row', marginHorizontal: -5, marginBottom: 0}, // Kurangi margin bottom
-  salaryCurrency: {flex: 2, paddingHorizontal: 5, marginBottom: 0}, // Kurangi margin bottom
-  salaryRange: {flex: 3, paddingHorizontal: 5, marginBottom: 0}, // Kurangi margin bottom
-  errorRow: {
-    // Container untuk error salary agar tidak menambah tinggi
+  salaryRow: {
     flexDirection: 'row',
     marginHorizontal: -5,
-    marginBottom: 15, // Beri margin bawah setelah error
-    minHeight: 18, // Beri tinggi minimum agar layout tidak lompat
   },
-  salaryErrorLabel: {
-    // Style untuk error di baris salary
-    flex: 1, // Bagi ruang error
+  salaryRange: {
+    flex: 1,
     paddingHorizontal: 5,
-    fontSize: 11, // Lebih kecil
-  },
-  inputError: {borderColor: COLORS.primary}, // Style error umum
-  errorText: {
-    color: COLORS.primary,
-    fontSize: 12,
-    fontFamily: 'Roboto-Regular',
-    marginTop: 4,
-    marginLeft: 2,
-  }, // Error di bawah input
-  inlineLoader: {position: 'absolute', right: 10, top: 35}, // Loading di dalam dropdown
-  inlineLoaderSmall: {position: 'absolute', right: 10, top: 32}, // Loading dropdown kecil
-  submitButton: {
-    backgroundColor: COLORS.primary,
-    paddingVertical: 15,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: 20,
-  }, // Margin atas lebih besar
-  submitButtonDisabled: {backgroundColor: COLORS.greyMedium}, // Warna saat disable
-  submitButtonText: {
-    color: COLORS.white,
-    fontSize: 16,
-    fontFamily: 'Roboto-Bold',
   },
 });
 

@@ -68,6 +68,10 @@ export type RootStackParamList = {
   };
 
   OtherMenu: undefined;
+
+  ForumReply: {
+    forumId: string;
+  };
 };
 
 export type DrawerParamList = {

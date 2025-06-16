@@ -87,7 +87,7 @@ const ForumScreen = ({navigation, route}: ForumScreenProps) => {
   );
 
   const handleNavigateDetail = useCallback(
-    (id: string, screen: 'ForumDetail' | 'ForumUpdate') => {
+    (id: string, screen: 'ForumDetail' | 'ForumUpdate' | 'ForumReply') => {
       // @ts-ignore
       navigation.navigate(screen, {
         forumId: id,

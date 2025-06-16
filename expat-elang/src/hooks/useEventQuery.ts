@@ -13,6 +13,7 @@ import {
   fetchEventCategoriesApi,
   fetchEventDetailApi,
   fetchEventItemsApi,
+  fetchEventOptionsApi,
   fetchPriceOptionsApi,
   formatEventDate,
   formatEventDateTime,
@@ -24,6 +25,7 @@ import type {
   EventFilterParams,
   EventItemApi,
   EventListApiResponse,
+  EventOptionsApi,
   EventPriceOption,
   ProcessedEventDetail,
   ProcessedEventDetailData,
@@ -34,6 +36,7 @@ import axios from 'axios';
 import {useAuthStore} from '../store/useAuthStore';
 import {queryKeys} from '../services/queryKeys';
 import {IMAGE_PLACEHOLDER} from '../constants/images';
+import {EVENT_DAYS_ENDPOINT, EVENT_TYPE_ENDPOINT} from '../constants/api';
 
 export const eventCategoriesQueryKey = ['eventCategories'];
 export const ALL_EVENT_CATEGORY_PLACEHOLDER: EventCategoryApi = {
@@ -79,7 +82,7 @@ export const useEventItemsInfinite = (filter: EventFilterParams) => {
     QueryKey,
     number
   >({
-    queryKey: queryKeys.eventKeys.items(filter.categories, filter),
+    queryKey: queryKeys.eventKeys.items(filter.category, filter),
     queryFn: ({pageParam}) => fetchEventItemsApi({pageParam}, filter),
     initialPageParam: 1,
     staleTime: 5 * 60 * 1000, // 5 minutes
@@ -96,7 +99,20 @@ export const useEventItemsInfinite = (filter: EventFilterParams) => {
             id: item.id,
             title: item.event_title,
             location: item.location,
-            dateFormatted: formatEventDate(item.event_start),
+            dateFormatted:
+              item.event_schedule ??
+              formatEventDateTime(
+                item.event_start,
+                item.event_end,
+                item.event_type,
+                {
+                  // @ts-ignore
+                  endTime: item.event_end_time ?? null,
+                  // @ts-ignore
+                  startTime: item.event_start_time ?? null,
+                  eventDays: item.event_day ?? null,
+                },
+              ),
             imageUrl: getImageEventThumbnail(item),
             categoryName: item.nama_ref_global,
             slug: item.event_slug,
@@ -150,10 +166,20 @@ export const useEventDetailQuery = (eventId: string, categoryId?: string) => {
         title: data.mainEvent.event_title,
         location: data.mainEvent.location,
         address: data.mainEvent.address,
-        dateTimeFormatted: formatEventDateTime(
-          data.mainEvent.event_start,
-          data.mainEvent.event_end,
-        ),
+        dateTimeFormatted:
+          data.mainEvent.event_schedule ??
+          formatEventDateTime(
+            data.mainEvent.event_start,
+            data.mainEvent.event_end,
+            data.mainEvent.event_type,
+            {
+              // @ts-ignore
+              endTime: data.mainEvent.event_end_time ?? null,
+              // @ts-ignore
+              startTime: data.mainEvent.event_start_time ?? null,
+              eventDays: data.mainEvent.event_day ?? null,
+            },
+          ),
         description: data.mainEvent.event_description,
         imageUrls: mainEventImages,
         categoryName: data.mainEvent.nama_ref_global,
@@ -206,9 +232,19 @@ export const useEventPriceOptions = () => {
   });
 };
 
+export const useEventOptionsQuery = (url: string) => {
+  return useQuery<EventOptionsApi[], Error>({
+    queryKey: ['eventOptions', url],
+    queryFn: () => fetchEventOptionsApi(url),
+    staleTime: Infinity,
+  });
+};
+
 export const useEventAllOptions = () => {
   const priceOptions = useEventPriceOptions();
   const categoryOptions = useEventCategoriesQuery();
+  const typeOptions = useEventOptionsQuery(EVENT_TYPE_ENDPOINT);
+  const daysOptions = useEventOptionsQuery(EVENT_DAYS_ENDPOINT);
 
   // hapus placeholder dari categoryOptions
   const filteredCategoryOptions = categoryOptions.data?.filter(
@@ -220,9 +256,23 @@ export const useEventAllOptions = () => {
   return {
     priceOptions: priceOptions.data,
     categoryOptions: filteredCategoryOptions,
-    isLoading: priceOptions.isLoading || categoryOptions.isLoading,
-    isError: priceOptions.isError || categoryOptions.isError,
-    error: priceOptions.error || categoryOptions.error,
+    typeOptions: typeOptions.data,
+    daysOptions: daysOptions.data,
+    isLoading:
+      priceOptions.isLoading ||
+      categoryOptions.isLoading ||
+      typeOptions.isLoading ||
+      daysOptions.isLoading,
+    isError:
+      priceOptions.isError ||
+      categoryOptions.isError ||
+      typeOptions.isError ||
+      daysOptions.isError,
+    error:
+      priceOptions.error ||
+      categoryOptions.error ||
+      typeOptions.error ||
+      daysOptions.error,
   };
 };
 

@@ -41,6 +41,8 @@ import ImageSelectionManager, {
 } from '../../../components/common/ImageSelectionManager';
 import RichTextEditor from '../../../components/common/RichTextEditor';
 import NominatimPlacesInput from '../../../components/common/NominatimPlacesInput';
+import FormTimePicker from '../../../components/common/FormTimePicker';
+import FormPhoneInput from '../../../components/common/FormPhoneInput';
 
 // --- Props Komponen ---
 interface EventUpdateScreenProps
@@ -56,22 +58,26 @@ const formatDataForForm = (data: EventItemApi): UpdateEventPayload => {
     event_title: data.event_title,
     category: data.id_ref_indo_global_event_category,
     description: data.event_description,
+    event_type: data.event_type || 'ONE-TIME',
     event_start: isValid(parsedStartDate)
       ? format(parsedStartDate, 'yyyy-MM-dd HH:mm')
       : '',
     event_end: isValid(parsedEndDate)
       ? format(parsedEndDate, 'yyyy-MM-dd HH:mm')
       : '',
+    event_day: data.event_day || '',
+    event_start_time: data.event_start_time || '',
+    event_end_time: data.event_end_time || '',
     location: data.location,
+    address: data.address || '',
+    city: data.city || '',
+    country: data.country || '',
     max_capacity: data?.max_capacity ? String(data.max_capacity) : '',
     price: capitalizeFirstChar(data.price),
     organizer_name: data?.organizer_name || '',
     organizer_email: data?.organizer_email || '',
-    organizer_phone: data?.organizer_phone
-      ? data.organizer_phone.startsWith('+1')
-        ? data.organizer_phone
-        : `+1${data.organizer_phone}`
-      : '',
+    organizer_phone: data?.organizer_phone || '',
+    no_whatsapp: data?.no_whatsapp || '',
   };
 };
 
@@ -89,6 +95,8 @@ const EventUpdateScreen = ({navigation, route}: EventUpdateScreenProps) => {
     isLoading: isLoadingOptions,
     categoryOptions: categories,
     priceOptions: prices,
+    daysOptions: days,
+    typeOptions: types,
     error: optionsError,
   } = useEventAllOptions();
 
@@ -109,10 +117,14 @@ const EventUpdateScreen = ({navigation, route}: EventUpdateScreenProps) => {
     watch,
     reset,
     formState: {errors},
+    setValue,
   } = useForm<UpdateEventPayload>();
 
   // Watch tanggal untuk validasi
   const watchedStartDate = watch('event_start');
+
+  // Watch event type for conditional validation
+  const watchedEventType = watch('event_type');
 
   useEffect(() => {
     if (eventData) {
@@ -303,142 +315,6 @@ const EventUpdateScreen = ({navigation, route}: EventUpdateScreenProps) => {
               />
             </View>
 
-            <FormDatePicker
-              control={control}
-              name="event_start"
-              label="Waktu Mulai *"
-              placeholder="Pilih Tanggal & Waktu Mulai"
-              mode="datetime"
-              rules={{required: 'Waktu mulai harus diisi'}}
-              error={errors.event_start?.message}
-              isDisabled={updateMutation.isPending}
-              minimumDate={new Date()}
-            />
-
-            <FormDatePicker
-              control={control}
-              name="event_end"
-              label="Waktu Selesai *"
-              placeholder="Pilih Tanggal & Waktu Selesai"
-              mode="datetime"
-              minimumDate={
-                watchedStartDate ? parseISO(watchedStartDate) : undefined
-              }
-              rules={{
-                required: 'Waktu selesai harus diisi',
-                validate: (value: string) => {
-                  if (!watchedStartDate || !value) {
-                    return true;
-                  }
-                  const start = parseISO(watchedStartDate);
-                  const end = parseISO(value);
-                  if (!isValid(start) || !isValid(end)) {
-                    return 'Format tanggal tidak valid';
-                  }
-                  return (
-                    end >= start ||
-                    'Waktu selesai tidak boleh sebelum waktu mulai'
-                  );
-                },
-              }}
-              error={errors.event_end?.message}
-              isDisabled={updateMutation.isPending || !watchedStartDate}
-            />
-
-            <Controller
-              control={control}
-              name="location"
-              rules={{required: 'Lokasi event harus diisi'}}
-              render={({field: {onChange, value}}) => (
-                <>
-                  <NominatimPlacesInput
-                    label="Lokasi *"
-                    placeholder="Cari lokasi event"
-                    value={value}
-                    error={errors.location?.message}
-                    isDisabled={updateMutation.isPending}
-                    onPlaceSelect={(data, details) => {
-                      if (details && details.formatted_address) {
-                        onChange(details.formatted_address);
-                      } else if (data && data.description) {
-                        onChange(data.description);
-                      }
-                    }}
-                  />
-                </>
-              )}
-            />
-
-            <FormInput
-              control={control}
-              name="max_capacity"
-              label="Kapasitas Maksimal"
-              placeholder="Contoh: 100"
-              keyboardType="number-pad"
-              rules={{
-                pattern: {
-                  value: /^[1-9]\d*$/,
-                  message: 'Kapasitas harus berupa angka positif',
-                },
-              }}
-              error={errors.max_capacity?.message}
-              isDisabled={updateMutation.isPending}
-            />
-
-            <FormDropdown
-              control={control}
-              name="price"
-              label="Harga Tiket *"
-              placeholder="Pilih Harga (Gratis/Berbayar)"
-              options={priceOptions}
-              rules={{required: 'Harga tiket harus dipilih'}}
-              error={errors.price?.message}
-              isDisabled={updateMutation.isPending || priceOptions.length === 0}
-            />
-
-            <FormInput
-              control={control}
-              name="organizer_name"
-              label="Nama Penyelenggara"
-              placeholder="Contoh: Komunitas Developer XYZ"
-              error={errors.organizer_name?.message}
-              isDisabled={updateMutation.isPending}
-            />
-
-            <FormInput
-              control={control}
-              name="organizer_email"
-              label="Email Penyelenggara"
-              placeholder="Contoh: contact@komunitasxyz.org"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              rules={{
-                pattern: {
-                  value: /\S+@\S+\.\S+/,
-                  message: 'Format email tidak valid',
-                },
-              }}
-              error={errors.organizer_email?.message}
-              isDisabled={updateMutation.isPending}
-            />
-
-            <FormInput
-              control={control}
-              name="organizer_phone"
-              label="Telepon Penyelenggara"
-              placeholder="Contoh: +1234567890"
-              keyboardType="phone-pad"
-              rules={{
-                pattern: {
-                  value: /^\+1\d{10,}$/,
-                  message:
-                    'Nomor telepon harus diawali dengan +1 dan minimal 10 angka',
-                },
-              }}
-              error={errors.organizer_phone?.message}
-              isDisabled={updateMutation.isPending}
-            />
-
             {/* Image Selection Component */}
             <ImageSelectionManager
               selectedImages={enhancedImages}
@@ -452,6 +328,264 @@ const EventUpdateScreen = ({navigation, route}: EventUpdateScreenProps) => {
               label="Gambar Event (Maks. 5) *"
               showExistingImagesLabel="Gambar Tersimpan"
               addNewImagesLabel="Tambah Gambar Baru"
+            />
+
+            <Text style={styles.screenTitle}>Date & Time</Text>
+
+            <FormDropdown
+              control={control}
+              name="event_type"
+              label="Event Type *"
+              options={(types || []).map(c => ({
+                label: c.label,
+                value: c.id,
+              }))}
+              rules={{required: 'Event Type must be selected'}}
+              error={errors.event_type?.message}
+              placeholder="Select Event Type"
+              isDisabled={updateMutation.isPending}
+            />
+
+            {watchedEventType === 'ONE-TIME' ? (
+              <>
+                <FormDatePicker
+                  control={control}
+                  name="event_start"
+                  label="Start Time *"
+                  rules={{required: 'Start time must be filled'}}
+                  error={errors.event_start?.message}
+                  isDisabled={updateMutation.isPending}
+                  placeholder="Select Start Date & Time"
+                  mode="datetime"
+                  minimumDate={new Date()}
+                />
+                <FormDatePicker
+                  control={control}
+                  name="event_end"
+                  label="End Time *"
+                  rules={{
+                    required: 'End time must be filled',
+                    validate: (value: string) => {
+                      if (!watchedStartDate || !value) {
+                        return true;
+                      }
+                      return (
+                        parseISO(value) >= parseISO(watchedStartDate) ||
+                        'End time cannot be before start time'
+                      );
+                    },
+                  }}
+                  error={errors.event_end?.message}
+                  isDisabled={updateMutation.isPending || !watchedStartDate}
+                  placeholder="Select End Date & Time"
+                  mode="datetime"
+                />
+              </>
+            ) : watchedEventType === 'WEEKLY' ? (
+              <>
+                <FormDropdown
+                  control={control}
+                  name="event_day"
+                  label="Event Day *"
+                  options={(days || []).map(c => ({
+                    label: c.label,
+                    value: c.id,
+                  }))}
+                  rules={{required: 'Event day must be selected'}}
+                  error={errors.event_day?.message}
+                  placeholder="Select Event Day"
+                  isDisabled={updateMutation.isPending}
+                />
+                <FormTimePicker
+                  control={control}
+                  name="event_start_time"
+                  label="Start Time *"
+                  rules={{required: 'Start time must be filled'}}
+                  error={errors.event_start_time?.message}
+                  isDisabled={updateMutation.isPending}
+                  placeholder="Select Start Time"
+                />
+                <FormTimePicker
+                  control={control}
+                  name="event_end_time"
+                  label="End Time *"
+                  rules={{
+                    required: 'End time must be filled',
+                    validate: (value: string) => {
+                      const startTime = watch('event_start_time');
+                      if (!startTime || !value) {
+                        return true;
+                      }
+                      return (
+                        value > startTime ||
+                        'End time cannot be before start time'
+                      );
+                    },
+                  }}
+                  error={errors.event_end_time?.message}
+                  isDisabled={
+                    updateMutation.isPending || !watch('event_start_time')
+                  }
+                  placeholder="Select End Time"
+                />
+              </>
+            ) : null}
+
+            <Text style={styles.screenTitle}>Location</Text>
+            <Controller
+              control={control}
+              name="location"
+              rules={{required: 'Location must be filled'}}
+              render={({
+                field: {onChange, value},
+                fieldState: {error: fieldError},
+              }) => (
+                <NominatimPlacesInput
+                  label="Location *"
+                  placeholder="Search event location"
+                  value={value || ''}
+                  error={fieldError?.message || errors.location?.message}
+                  isDisabled={updateMutation.isPending}
+                  onPlaceSelect={(data, details) => {
+                    if (details) {
+                      // Set the full address
+                      onChange(details.formatted_address || data.description);
+
+                      // Use the formatted address data from getDetailAddress
+                      if (details.formattedAddress) {
+                        const addressInfo = details.formattedAddress;
+
+                        // Update city field - prefer city from formatted data
+                        if (addressInfo.city) {
+                          setValue('city', addressInfo.city);
+                        }
+
+                        // Update country field - prefer country from formatted data
+                        if (addressInfo.country) {
+                          setValue('country', addressInfo.country);
+                        }
+                      } else if (details.address_components) {
+                        // Fallback to previous implementation if formattedAddress not available
+                        // Find city (locality or sublocality)
+                        const cityComponent = details.address_components.find(
+                          (component: any) =>
+                            component.types.includes('locality') ||
+                            component.types.includes(
+                              'administrative_area_level_2',
+                            ),
+                        );
+
+                        // Update the city field
+                        if (cityComponent) {
+                          setValue('city', cityComponent.long_name);
+                        }
+                      }
+                    } else if (data && data.description) {
+                      onChange(data.description);
+                    }
+                  }}
+                />
+              )}
+            />
+
+            <FormInput
+              control={control}
+              name="address"
+              label="Address"
+              error={errors.address?.message}
+              placeholder="Enter detailed address"
+              isDisabled={updateMutation.isPending}
+            />
+
+            <View style={styles.row}>
+              <View style={styles.halfWidth}>
+                <FormInput
+                  control={control}
+                  name="city"
+                  label="City"
+                  error={errors.city?.message}
+                  placeholder="City"
+                  isDisabled={updateMutation.isPending}
+                  readOnly
+                />
+              </View>
+              <View style={styles.halfWidth}>
+                <FormInput
+                  control={control}
+                  name="country"
+                  label="Country"
+                  error={errors.country?.message}
+                  placeholder="Country"
+                  isDisabled={updateMutation.isPending}
+                  readOnly
+                />
+              </View>
+            </View>
+
+            <Text style={styles.screenTitle}>Capacity & Registration</Text>
+
+            <FormInput
+              control={control}
+              name="max_capacity"
+              label="Maximum Capacity"
+              rules={{
+                pattern: {
+                  value: /^[1-9]\d*$/,
+                  message: 'Capacity must be a positive number',
+                },
+              }}
+              error={errors.max_capacity?.message}
+              placeholder="100"
+              isDisabled={updateMutation.isPending}
+              keyboardType="number-pad"
+            />
+            <FormDropdown
+              control={control}
+              name="price"
+              label="Ticket Price *"
+              options={priceOptions}
+              rules={{required: 'Ticket price must be selected'}}
+              error={errors.price?.message}
+              placeholder="Select Price (Free/Paid)"
+              isDisabled={updateMutation.isPending || priceOptions.length === 0}
+            />
+
+            <Text style={styles.screenTitle}>Organizer Information</Text>
+
+            <FormInput
+              control={control}
+              name="organizer_name"
+              label="Organizer Name"
+              error={errors.organizer_name?.message}
+              placeholder="Community Developer XYZ"
+              isDisabled={updateMutation.isPending}
+            />
+            <FormInput
+              control={control}
+              name="organizer_email"
+              label="Organizer Email"
+              error={errors.organizer_email?.message}
+              placeholder="contact@communityxyz.org"
+              isDisabled={updateMutation.isPending}
+              keyboardType="email-address"
+              autoCapitalize="none"
+            />
+            <FormPhoneInput
+              control={control}
+              name="organizer_phone"
+              label="Organizer Phone"
+              error={errors.organizer_phone?.message}
+              placeholder="8123456789"
+              isDisabled={updateMutation.isPending}
+            />
+
+            <FormPhoneInput
+              control={control}
+              name="no_whatsapp"
+              label="Organizer WhatsApp"
+              error={errors.no_whatsapp?.message}
+              placeholder="8123456789"
+              isDisabled={updateMutation.isPending}
             />
 
             <TouchableOpacity
@@ -519,6 +653,14 @@ const styles = StyleSheet.create({
     color: COLORS.white,
     fontSize: 16,
     fontFamily: 'Roboto-Bold',
+  },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  halfWidth: {
+    flex: 1,
   },
 });
 

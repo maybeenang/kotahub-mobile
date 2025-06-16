@@ -81,7 +81,7 @@ const ExploreScreen = ({route}: ExploreScreenProps) => {
     error: errorRentals,
     refetch: refetchRentals,
   } = useRentalItemsInfinite({
-    categories: activeCategory?.value, // Gunakan value untuk kategori
+    category: activeCategory?.value, // Gunakan value untuk kategori
     search, // Gunakan search yang sudah di-debounce
   }); // Gunakan activeCategory?.value jika hook butuh ID
 
@@ -168,6 +168,17 @@ const ExploreScreen = ({route}: ExploreScreenProps) => {
           }
         },
         disabled: deleteMutation.isPending, // Disable tombol saat proses hapus
+      },
+      {
+        label: 'Draft',
+        variant: 'secondary',
+        onPress: () => {
+          Alert.alert(
+            'Fitur Draft',
+            'Fitur draft belum tersedia saat ini. (di Postman belum ada)',
+            [{text: 'OK', style: 'cancel'}],
+          );
+        },
       },
     ];
   }, [selectedRental, navigation, deleteMutation, show, hide]);
@@ -298,7 +309,7 @@ const ExploreScreen = ({route}: ExploreScreenProps) => {
       <BottomSheetAction
         bottomSheetModalRef={bottomSheetModalRef}
         actions={rentalActions}
-        snapPoints={['30%', '45%']}
+        snapPoints={['50%', '45%']}
       />
     </SafeAreaView>
   );

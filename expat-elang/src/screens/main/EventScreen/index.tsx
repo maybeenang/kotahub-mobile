@@ -39,6 +39,26 @@ import BottomSheetAction, {
 import {useAuthStore} from '../../../store/useAuthStore';
 import DrawerSearchHeader from '../../../components/header/DrawerSearchHeader';
 import useSearchDebounce from '../../../hooks/useSearchDebounce';
+import BottomSheetFilter from '../../../components/common/BottomSheetAction/filter';
+import FormDropdown from '../../../components/common/FormDropdown';
+import {useForm} from 'react-hook-form';
+import {allStatesOptions} from '../../../data/states';
+import StyledButton from '../../../components/common/StyledButton';
+
+const eventDateOptions = [
+  {
+    label: 'All Events',
+    value: 'all',
+  },
+  {
+    label: 'Past Events',
+    value: 'past',
+  },
+  {
+    label: 'Future Events',
+    value: 'future',
+  },
+];
 
 const EventScreen = ({
   navigation,
@@ -53,8 +73,10 @@ const EventScreen = ({
   );
 
   const {show, hide} = useLoadingOverlayStore();
+  const allStateOption = useMemo(() => allStatesOptions, []);
 
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
+  const bottomSheetFilterRef = useRef<BottomSheetModal>(null);
 
   const [selectedEvent, setSelectedEvent] = useState<ProcessedEventItem | null>(
     null,
@@ -68,6 +90,17 @@ const EventScreen = ({
 
   const [debouncedSearch, setSearch] = useSearchDebounce('', 500);
 
+  const {control, watch} = useForm<{
+    event_date: string;
+    state: string;
+  }>({
+    defaultValues: {
+      event_date: 'all',
+      state: '',
+    },
+    mode: 'onChange',
+  });
+
   const {
     data: eventItems,
     fetchNextPage,
@@ -78,8 +111,11 @@ const EventScreen = ({
     error: errorEvents,
     refetch: refetchEvents,
   } = useEventItemsInfinite({
-    categories: activeCategory?.name,
+    category: activeCategory?.name,
     search: debouncedSearch,
+    // @ts-ignore
+    event_date: watch('event_date'),
+    state: watch('state'),
   });
 
   const {handleManualRefresh, isManualRefreshing} = useManualRefresh({
@@ -165,6 +201,14 @@ const EventScreen = ({
           searchPlaceholder="Search Event"
           createScreen="EventCreate"
           handleSearchChange={setSearch}
+          leftActions={[
+            {
+              icon: 'Faders',
+              onPress: () => {
+                bottomSheetFilterRef.current?.present();
+              },
+            },
+          ]}
         />
       ),
     });
@@ -272,12 +316,55 @@ const EventScreen = ({
       <BottomSheetAction
         bottomSheetModalRef={bottomSheetModalRef}
         actions={eventActions}
-        snapPoints={['35%', '50%']} // Contoh kustomisasi snap points
+        snapPoints={['45%', '50%']} // Contoh kustomisasi snap points
         handleSheetChanges={(index: number) => {
           if (index === -1) {
             setSelectedEvent(null);
           }
         }}
+      />
+
+      <BottomSheetFilter
+        bottomSheetModalRef={bottomSheetFilterRef}
+        title="Filter Event"
+        filters={[
+          {
+            children: (
+              <>
+                <FormDropdown
+                  label="Event Date"
+                  control={control}
+                  name="event_date"
+                  options={eventDateOptions}
+                />
+              </>
+            ),
+          },
+          {
+            children: (
+              <>
+                <FormDropdown
+                  label="State"
+                  control={control}
+                  name="state"
+                  options={allStateOption}
+                />
+              </>
+            ),
+          },
+
+          {
+            children: (
+              <StyledButton
+                variant="primary"
+                onPress={() => {
+                  bottomSheetFilterRef.current?.dismiss();
+                }}>
+                <Text style={{color: COLORS.white}}>Terapkan</Text>
+              </StyledButton>
+            ),
+          },
+        ]}
       />
     </SafeAreaView>
   );

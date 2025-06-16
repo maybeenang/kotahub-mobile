@@ -19,6 +19,8 @@ import {
   EventFilterParams,
   EventItemApi,
   EventListApiResponse,
+  EventOptionsApi,
+  EventOptionsApiResponse,
   EventPriceApiResponse,
   EventPriceOption,
   UpdateEventPayload,
@@ -72,14 +74,14 @@ export const fetchEventItemsApi = async (
 
   let endpoint = EVENT_ENDPOINT;
 
-  if (filter.categories === MY_EVENT_CATEGORY.name && isLoggedIn) {
+  if (filter.category === MY_EVENT_CATEGORY.name && isLoggedIn) {
     endpoint = EVENT_ADMIN_ENDPOINT;
     // delete categories from params
-    delete params.categories;
+    delete params.category;
   }
 
-  if (filter.categories === ALL_EVENT_CATEGORY_PLACEHOLDER.name) {
-    delete params.categories;
+  if (filter.category === ALL_EVENT_CATEGORY_PLACEHOLDER.name) {
+    delete params.category;
   }
 
   console.log('params:', params);
@@ -156,10 +158,35 @@ export const fetchEventDetailApi = async (
   }
 };
 
+export const formatEventWeeklyDate = (
+  eventDay: string,
+  startTime: string,
+  endTime: string,
+): string => {
+  // Format the day of the week
+  // delete seconds from startTime and endTime
+  startTime = startTime.replace(/:\d{2}$/, '');
+  endTime = endTime.replace(/:\d{2}$/, '');
+  return `${eventDay} | ${startTime} - ${endTime}`;
+};
+
 export const formatEventDateTime = (
   startString: string,
   endString: string,
+  eventType: string = 'ONE-TIME',
+  {
+    eventDay = 'MONDAY', // Default to Monday if not provided
+    startTime = '00:00:00', // Default start time if not provided
+    endTime = '23:59:00', // Default end time if not provided
+  }: {
+    eventDay?: string; // Optional, default to 'Monday'
+    startTime?: string; // Optional, use provided start time or default
+    endTime?: string; // Optional, use provided end time or default
+  },
 ): string => {
+  if (eventType === 'WEEKLY') {
+    return formatEventWeeklyDate(eventDay, startTime, endTime);
+  }
   try {
     const startDate = new Date(startString);
     const endDate = new Date(endString);
@@ -213,6 +240,25 @@ export const fetchPriceOptionsApi = async (): Promise<EventPriceOption[]> => {
   }
 };
 
+export const fetchEventOptionsApi = async (
+  url: string,
+): Promise<EventOptionsApi[]> => {
+  try {
+    const response = await apiClient.get<EventOptionsApiResponse>(url);
+
+    if (response.data && response.data.status === 200) {
+      return response.data.data;
+    } else {
+      throw new Error('Failed to fetch price options');
+    }
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response) {
+      throw new Error(error.response.data?.message || 'Failed to fetch price');
+    }
+    throw new Error('Network error or failed to connect');
+  }
+};
+
 export const adminCreateEventApi = (
   payload: CreateEventPayload,
 ): Promise<AxiosResponse> => {
@@ -241,8 +287,7 @@ export const adminCreateEventApi = (
       }
     });
 
-    formdata.append('event_type', '123');
-
+    // Remove hardcoded event_type since it's already in the payload
     console.log('FormData:', formdata);
 
     return apiClient.post(EVENT_CREATE_ENDPOINT, formdata, {
@@ -368,3 +413,8 @@ export const adminDeleteImageApi = (
     throw new Error('Network error or failed to connect');
   }
 };
+
+export const getEventType = [
+  {name: 'One Time Only', id: 'ONE-TIME'},
+  {name: 'Weekly', id: 'WEEKLY'},
+];

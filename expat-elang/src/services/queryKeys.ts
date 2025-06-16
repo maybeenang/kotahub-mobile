@@ -59,6 +59,8 @@ export const queryKeys = {
       ] as const,
     detail: (forumId: string) =>
       [...queryKeys.forumKeys.all, 'detail', forumId] as const,
+    replyData: (forumId: string) =>
+      [...queryKeys.forumKeys.all, 'replyData', forumId] as const,
   },
 
   // Jobs Query Keys

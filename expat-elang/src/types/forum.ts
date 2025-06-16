@@ -28,6 +28,17 @@ export interface ForumImageFeature {
   img_url: string;
 }
 
+export interface ForumReplyImage {
+  id: string;
+  id_forum_reply: string;
+  s3_slug: string;
+  img_title: string;
+  img_alt: string;
+  created_date: string;
+  created_by: string;
+  img_url: string;
+}
+
 export interface ForumReply {
   id: string;
   id_users: string;
@@ -38,7 +49,7 @@ export interface ForumReply {
   created_date: string;
   del_date: string | null;
   del_by: string | null;
-  image_lists: ForumImageFeature[]; // Menggunakan tipe yang sama
+  image_lists: ForumReplyImage[];
 }
 
 export interface ForumTopicApi {
@@ -152,4 +163,14 @@ export interface ForumReplyPayload {
     type: string;
     name: string;
   }[];
+}
+
+export interface ForumReplyResponse {
+  recordsTotal: number;
+  recordsFiltered: number;
+  data: ForumReply[];
+}
+
+export interface DeleteForumReplyPayload {
+  id: string;
 }

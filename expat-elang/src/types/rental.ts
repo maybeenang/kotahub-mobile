@@ -1,5 +1,3 @@
-import {Asset} from 'react-native-image-picker';
-
 export interface RentalCategory {
   value: string;
   label: string;
@@ -8,7 +6,7 @@ export interface RentalCategory {
 export interface RentalFilterParams {
   search?: string;
   location?: string;
-  categories?: string;
+  category?: string;
 }
 
 export interface RentalCategoriesApiResponse {

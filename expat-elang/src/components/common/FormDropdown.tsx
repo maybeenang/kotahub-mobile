@@ -1,14 +1,7 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Platform,
-  TouchableOpacity,
-} from 'react-native';
+import {View, Text, StyleSheet, Platform} from 'react-native';
 import {Dropdown} from 'react-native-element-dropdown';
 import {Control, Controller, FieldValues, Path} from 'react-hook-form';
-import Icon from '@react-native-vector-icons/ionicons';
 import COLORS from '../../constants/colors';
 import ErrorLabel from './ErrorLabel';
 
@@ -96,4 +89,5 @@ const styles = StyleSheet.create({
   },
 });
 
-export default FormDropdown; 
+export default FormDropdown;
+

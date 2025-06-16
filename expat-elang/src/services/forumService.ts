@@ -11,6 +11,7 @@ import {
   ADMIN_FORUM_UPDATE_ENDPOINT,
   ADMIN_FORUM_DELETE_ENDPOINT,
   ADMIN_FORUM_REPLY_ENDPOINT,
+  ADMIN_FORUM_REPLY_DATA_ENDPOINT,
 } from '../constants/api'; // Ganti ke DEFAULT_FORUM_LIMIT
 import type {
   ForumCategoriesApiResponse,
@@ -29,6 +30,7 @@ import {
   MY_FORUM_CATEGORY_PLACEHOLDER,
 } from '../hooks/useForumQuery';
 import {useAuthStore} from '../store/useAuthStore';
+import {ForumReplyResponse} from '../types/forum';
 
 // Fetch Kategori Forum
 export const fetchForumCategoriesApi = async (): Promise<
@@ -319,6 +321,60 @@ export const fetchUserForumCategoriesApi = async (): Promise<
         error.response.data?.message || 'Failed to fetch user categories',
       );
     }
+    throw new Error('Network error or failed to connect');
+  }
+};
+
+export const fetchReplyDataApi = async (
+  forumId: string,
+): Promise<ForumReply[]> => {
+  try {
+    const response = await apiClient.get<ForumReplyResponse>(
+      ADMIN_FORUM_REPLY_DATA_ENDPOINT,
+      {
+        params: {id_forum: forumId},
+      },
+    );
+
+    if (response.status === 200 && response.data.data) {
+      return response.data.data || [];
+    }
+    throw new Error(
+      // @ts-ignore
+      response.data?.message || `Failed to fetch replies for forum: ${forumId}`,
+    );
+  } catch (error) {
+    console.error('Error fetching forum replies:', error);
+    if (axios.isAxiosError(error) && error.response) {
+      throw new Error(
+        error.response.data?.message ||
+          `Failed to fetch replies for forum: ${forumId}`,
+      );
+    }
+
+    throw new Error('Network error or failed to connect');
+  }
+};
+
+export const deleteForumReplyApi = async (id: string): Promise<void> => {
+  try {
+    const data = qs.stringify({id});
+
+    return apiClient.request({
+      method: 'DELETE',
+      url: ADMIN_FORUM_REPLY_DATA_ENDPOINT,
+      data,
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+    });
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response) {
+      throw new Error(
+        error.response.data?.message || `Failed to delete reply with ID: ${id}`,
+      );
+    }
+
     throw new Error('Network error or failed to connect');
   }
 };

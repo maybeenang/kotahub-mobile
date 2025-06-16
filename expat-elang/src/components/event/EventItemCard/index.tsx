@@ -90,6 +90,7 @@ const EventItemCard = React.memo(
           <StyledText style={styles.title} weight="medium" numberOfLines={2}>
             {item.title}
           </StyledText>
+          <StyledText style={styles.date}>{item.dateFormatted}</StyledText>
           <View style={styles.metaContainer}>
             <StyledText
               style={styles.location}
@@ -97,7 +98,6 @@ const EventItemCard = React.memo(
               numberOfLines={1}>
               {item.location}
             </StyledText>
-            <StyledText style={styles.date}>{item.dateFormatted}</StyledText>
           </View>
         </View>
       </TouchableOpacity>

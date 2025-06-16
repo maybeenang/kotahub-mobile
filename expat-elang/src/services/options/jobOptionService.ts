@@ -4,9 +4,14 @@ import {
   CurrencyOption,
   JobOptionApiResponse,
   PaidStatusOption,
+  SalaryTypeApiResponse,
+  SalaryTypeOption,
 } from '../../types/jobs';
 import apiClient from '../authService';
-import {JOBS_OPTIONS_ENDPOINT} from '../../constants/api';
+import {
+  JOBS_OPTIONS_ENDPOINT,
+  JOBS_OPTIONS_SALARY_TYPE_ENDPOINT,
+} from '../../constants/api';
 
 // Tipe literal untuk nilai 'group' yang valid
 type OptionGroup = 'company' | 'paid' | 'currency';
@@ -57,3 +62,34 @@ export const fetchCompanyOptions = () =>
   fetchJobOptionsApi<CompanyOptionApiResponse>('company');
 export const fetchCurrencyOptions = () =>
   fetchJobOptionsApi<CurrencyOption>('currency');
+
+export const fetchJobsSalaryTypesOptions = async (): Promise<
+  SalaryTypeOption[]
+> => {
+  try {
+    const response = await apiClient.get<SalaryTypeApiResponse>(
+      JOBS_OPTIONS_SALARY_TYPE_ENDPOINT,
+    );
+
+    if (
+      response.data &&
+      response.data.status === 200 &&
+      Array.isArray(response.data.data)
+    ) {
+      return response.data.data;
+    } else {
+      throw new Error(
+        response.data.message || 'Failed to fetch salary types options',
+      );
+    }
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response) {
+      throw new Error(
+        error.response.data?.message || 'Failed to fetch salary types options',
+      );
+    }
+    throw new Error(
+      'Network error or failed to connect while fetching salary types options',
+    );
+  }
+};

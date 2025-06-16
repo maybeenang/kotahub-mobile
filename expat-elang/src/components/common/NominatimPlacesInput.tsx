@@ -4,7 +4,6 @@ import {
   Text,
   View,
   TextInput,
-  FlatList,
   TouchableOpacity,
   Platform,
   ActivityIndicator,
@@ -203,7 +202,6 @@ const NominatimPlacesInput: React.FC<NominatimPlacesInputProps> = ({
   error,
   isDisabled = false,
   containerStyle,
-  countryCodes = 'id', // Default ke Indonesia
   debounceTime = 1000, // Waktu debounce default
   minInputLength = 3, // Minimal 3 karakter untuk mencari
 }) => {
@@ -278,12 +276,11 @@ const NominatimPlacesInput: React.FC<NominatimPlacesInputProps> = ({
         );
       }
     },
-    [countryCodes, minInputLength, suggestions.length],
+    [minInputLength, suggestions.length],
   ); // tambahkan suggestions.length agar list bisa muncul jika query sama tapi hasil ada
 
   // Handler ketika teks input berubah
   const handleInputChange = (text: string) => {
-    console.log('Input changed:', text);
     setQuery(text);
     if (debounceTimeoutRef.current) {
       clearTimeout(debounceTimeoutRef.current);

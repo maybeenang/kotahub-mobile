@@ -33,8 +33,7 @@ const ContactInfoItem = ({
       if (type === 'email') {
         await Linking.openURL(`mailto:${value}`);
       } else if (type === 'phone') {
-        const phoneNumber = value.startsWith('+') ? value : `+${value}`;
-        await Linking.openURL(`tel:${phoneNumber}`);
+        await Linking.openURL(`tel:${value}`);
       }
     } catch (error) {
       console.error('Error opening link:', error);
@@ -105,4 +104,3 @@ const styles = StyleSheet.create({
 });
 
 export default ContactInfoItem;
-

@@ -45,7 +45,9 @@ const MainTabNavigator = () => {
       <Tab.Screen name="Rental" component={ExploreScreen} options={{}} />
       <Tab.Screen name="Forum" component={ForumScreen} options={{}} />
 
-      <Tab.Screen name="Notification" component={NotificationScreen} />
+      {
+        //      <Tab.Screen name="Notification" component={NotificationScreen} />
+      }
     </Tab.Navigator>
   );
 };

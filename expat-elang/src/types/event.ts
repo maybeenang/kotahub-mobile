@@ -5,10 +5,9 @@ export interface EventCategoryApi {
 
 export interface EventFilterParams {
   search?: string;
-  location?: string;
-  categories?: string;
-  bulan?: string;
-  tahun?: string;
+  category?: string;
+  state?: string; // Optional, for filtering by state
+  event_date?: 'all' | 'past' | 'future';
 }
 
 export interface EventCategoriesApiResponse {
@@ -43,14 +42,23 @@ export interface EventItemApi {
   event_end: string;
   location: string;
   address: string | null;
+  city: string | null;
+  country: string | null;
   organizer_name: string | null;
   organizer_email: string | null;
   organizer_phone: string | null;
+  no_whatsapp: string | null;
   nama_ref_global: string;
   image_feature?: EventImageFeature | null;
   image_lists?: EventImageFeature[] | null; // Array of image objects
   images?: EventImageFeature[]; // Array of image objects
   event_description_excerpt: string;
+  event_type: 'WEEKLY' | 'ONE-TIME';
+  event_day: string | null; // Format 'MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY'
+  event_date: string | null; // Format 'YYYY-MM-DD'
+  event_start_time: string | null; // Format 'HH:mm:ss'
+  event_end_time: string | null; // Format 'HH:mm:ss'
+  event_schedule: string | null; // Format 'HH:mm:ss - HH:mm:ss'
 }
 
 export interface EventListApiResponse {
@@ -104,6 +112,7 @@ export interface ProcessedEventDetail {
 }
 
 export interface CreateEventPayload {
+  // basic fields
   event_title: string;
   category: string;
   description: string;
@@ -115,14 +124,30 @@ export interface CreateEventPayload {
   }[];
   image_title?: string[];
   image_alt?: string[];
-  event_start: string; // Format 'YYYY-MM-DD HH:mm'
-  event_end: string; // Format 'YYYY-MM-DD HH:mm'
+
+  // date and time fields
+  event_type: 'WEEKLY' | 'ONE-TIME';
+  event_start?: string; // Format 'YYYY-MM-DD HH:mm' // required when event type is ONE-TIME
+  event_end?: string; // Format 'YYYY-MM-DD HH:mm' // required when event type is ONE-TIME
+  event_day?: string; // Format 'MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY' // required when event type is WEEKLY
+  event_start_time?: string; // Format 'HH:mm' // required when event type is WEEKLY
+  event_end_time?: string; // Format 'HH:mm' // required when event type is WEEKLY
+
+  // location fields
   location: string;
+  address?: string; // Alamat lengkap, optional
+  city?: string; // City, optional
+  country?: string; // Country, optional
+
+  // capacity and registration fields
   max_capacity?: string;
   price: string;
+
+  // organizer fields
   organizer_name?: string;
   organizer_email?: string;
   organizer_phone?: string;
+  no_whatsapp?: string; // Nomor WhatsApp, optional
 }
 
 export interface UpdateEventPayload extends Omit<CreateEventPayload, 'file'> {
@@ -153,4 +178,15 @@ export interface EventPriceApiResponse {
   status: number;
   message: string;
   data: EventPriceOption[];
+}
+
+export interface EventOptionsApi {
+  id: string;
+  label: string;
+}
+
+export interface EventOptionsApiResponse {
+  status: number;
+  message: string;
+  data: EventOptionsApi[];
 }

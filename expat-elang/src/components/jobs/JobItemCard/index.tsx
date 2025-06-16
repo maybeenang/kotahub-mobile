@@ -82,7 +82,7 @@ const JobItemCard = React.memo(
                   style={styles.infoIcon}
                 />
                 <Text style={[styles.infoText, {color: COLORS.primary}]}>
-                  {item.salaryFormatted}
+                  {item.salaryFormatted} / {item.salaryType}
                 </Text>
               </View>
             )}

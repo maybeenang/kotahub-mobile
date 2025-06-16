@@ -29,6 +29,8 @@ export const EVENT_ADMIN_ENDPOINT = '/admin_events';
 export const EVENT_CREATE_ENDPOINT = '/admin_events/create';
 export const EVENT_UPDATE_ENDPOINT = '/admin_events/update';
 export const EVENT_PRICE_ENDPOINT = '/admin_events/price';
+export const EVENT_TYPE_ENDPOINT = '/admin_events/type';
+export const EVENT_DAYS_ENDPOINT = '/admin_events/days';
 export const EVENT_DELETE_IMAGE_ENDPOINT = '/admin_events/image';
 export const DEFAULT_EVENT_LIMIT = 6;
 
@@ -42,10 +44,13 @@ export const ADMIN_FORUM_UPDATE_ENDPOINT = '/admin_forum/update';
 export const ADMIN_FORUM_DELETE_ENDPOINT = '/admin_forum';
 export const ADMIN_FORUM_LIST_ENDPOINT = '/admin_forum';
 export const ADMIN_FORUM_REPLY_ENDPOINT = '/forum/save_reply';
+export const ADMIN_FORUM_REPLY_DATA_ENDPOINT = '/admin_forum/reply';
 
 export const JOBS_ENDPOINT = '/jobs';
 export const JOBS_ADMIN_ENDPOINT = '/admin_jobs';
 export const JOBS_OPTIONS_ENDPOINT = '/admin_jobs/data_option';
+export const JOBS_OPTIONS_SALARY_TYPE_ENDPOINT = '/admin_jobs/salary_type';
+
 export const JOBS_CREATE_ENDPOINT = '/admin_jobs/create';
 export const JOBS_UPDATE_ENDPOINT = '/admin_jobs/update';
 export const DEFAULT_JOBS_LIMIT = 10;
@@ -55,3 +60,5 @@ export const BIZ_CATEGORIES_ENDPOINT = '/biz/categories';
 export const DEFAULT_BIZ_LIMIT = 6;
 export const BIZ_RESTAURANT_CATEGORY_NAME = 'RESTAURANT';
 export const BIZ_LAWYER_CATEGORY_NAME = 'LAYWER';
+
+export const MY_BIZ_ENDPOINT = '/my_profile/my_biz';

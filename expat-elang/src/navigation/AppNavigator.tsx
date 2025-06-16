@@ -37,6 +37,8 @@ import ChatDetailScreen from '../screens/main/ChatScreen/detail';
 import OtherMenu from '../screens/main/HomeScreen/other';
 import RegisterScreen from '../screens/RegisterScreen';
 import ForgotPasswordScreen from '../screens/ForgotPasswordScreen';
+import ForumReplyDataItem from '../components/forum/ForumReplyDataItem';
+import ForumReplyScreen from '../screens/main/ForumScreen/reply';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -210,6 +212,20 @@ const AppNavigator = () => {
           options={{
             headerShown: true,
             title: 'Edit Forum',
+            headerTitleStyle: {
+              color: COLORS.textPrimary,
+              fontWeight: '600',
+            },
+            headerTintColor: COLORS.primary,
+          }}
+        />
+
+        <Stack.Screen
+          name="ForumReply"
+          component={ForumReplyScreen}
+          options={{
+            headerShown: true,
+            title: 'Reply Forum',
             headerTitleStyle: {
               color: COLORS.textPrimary,
               fontWeight: '600',

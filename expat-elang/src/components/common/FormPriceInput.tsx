@@ -18,6 +18,7 @@ interface FormPriceInputProps<T extends FieldValues> extends TextInputProps {
   rules?: object;
   error?: string;
   isDisabled?: boolean;
+  currencySymbol?: string;
 }
 
 const FormPriceInput = <T extends FieldValues>({
@@ -27,17 +28,32 @@ const FormPriceInput = <T extends FieldValues>({
   rules,
   error,
   isDisabled,
+  currencySymbol = '$',
   ...props
 }: FormPriceInputProps<T>) => {
   const formatWithSeparator = (value: string) => {
-    // Remove all non-digit characters
-    const numericValue = value.replace(/\D/g, '');
-    // Add thousand separators
-    return numericValue.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    // Remove all non-digit characters except decimal point
+    const numericValue = value.replace(/[^\d.]/g, '');
+    
+    // Ensure only one decimal point
+    const parts = numericValue.split('.');
+    if (parts.length > 2) {
+      return parts[0] + '.' + parts.slice(1).join('');
+    }
+    
+    // Add thousand separators (comma) to the whole number part
+    const wholePart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    
+    // Limit decimal places to 2
+    const decimalPart = parts.length > 1 ? parts[1].slice(0, 2) : '';
+    
+    // Return with decimal part if it exists
+    return parts.length > 1 ? `${wholePart}.${decimalPart}` : wholePart;
   };
 
   const removeSeparator = (value: string) => {
-    return value.replace(/\./g, '');
+    // Remove thousand separators but keep decimal point
+    return value.replace(/,/g, '');
   };
 
   return (
@@ -48,23 +64,26 @@ const FormPriceInput = <T extends FieldValues>({
         name={name}
         rules={rules}
         render={({field: {onChange, onBlur, value}}) => (
-          <TextInput
-            style={[
-              styles.input,
-              isDisabled && styles.disabledInput,
-              error && styles.errorInput,
-            ]}
-            placeholderTextColor={COLORS.greyDark}
-            value={value ? formatWithSeparator(value) : ''}
-            onChangeText={text => {
-              // Remove separators before updating form value
-              onChange(removeSeparator(text));
-            }}
-            onBlur={onBlur}
-            editable={!isDisabled}
-            keyboardType="number-pad"
-            {...props}
-          />
+          <View style={styles.inputContainer}>
+            <Text style={styles.prefix}>{currencySymbol}</Text>
+            <TextInput
+              style={[
+                styles.input,
+                isDisabled && styles.disabledInput,
+                error && styles.errorInput,
+              ]}
+              placeholderTextColor={COLORS.greyDark}
+              value={value ? formatWithSeparator(value) : ''}
+              onChangeText={text => {
+                // Remove separators before updating form value
+                onChange(removeSeparator(text));
+              }}
+              onBlur={onBlur}
+              editable={!isDisabled}
+              keyboardType="decimal-pad"
+              {...props}
+            />
+          </View>
         )}
       />
       <ErrorLabel error={error} />
@@ -82,16 +101,27 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     marginBottom: 8,
   },
-  input: {
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
     borderWidth: 1,
     borderColor: COLORS.greyMedium,
     borderRadius: 8,
-    paddingHorizontal: 15,
-    paddingVertical: Platform.OS === 'ios' ? 14 : 10,
+    backgroundColor: COLORS.white,
+  },
+  prefix: {
     fontSize: 15,
     fontFamily: 'Roboto-Regular',
     color: COLORS.textPrimary,
-    backgroundColor: COLORS.white,
+    paddingHorizontal: 12,
+  },
+  input: {
+    flex: 1,
+    fontSize: 15,
+    fontFamily: 'Roboto-Regular',
+    color: COLORS.textPrimary,
+    paddingVertical: Platform.OS === 'ios' ? 14 : 10,
+    paddingRight: 15,
   },
   disabledInput: {
     backgroundColor: COLORS.greyLight,

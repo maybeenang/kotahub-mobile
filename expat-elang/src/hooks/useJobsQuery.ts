@@ -118,6 +118,7 @@ export const useJobItemsInfinite = ({
                 postDateFormatted: formatPostDate(job.created_date),
                 slug: job.jobs_slug,
                 isPaid: job.is_paid === '1',
+                salaryType: job.salary_tipe,
               },
             });
           }
@@ -142,7 +143,7 @@ export const useJobDetailQuery = (jobId: string, categoryId?: string) => {
       jobDescription: data.jobs_desc,
       location: `${data.jobs_location_city}, ${data.jobs_location_state}`,
       postDateFormatted: formatPostDate(data.created_date),
-      expiryDateFormatted: formatPostDate(data.jobs_post_exp_date),
+      expiryDateFormatted: data.jobs_post_exp_date,
       salaryFormatted: formatSalary(
         data.salary_range_start,
         data.salary_range_end,
@@ -154,6 +155,7 @@ export const useJobDetailQuery = (jobId: string, categoryId?: string) => {
       contactWeb: data.contact_info_web || null,
       slug: data.jobs_slug,
       isPaid: data.is_paid === '1',
+      salaryType: data.salary_tipe,
     }),
   });
 };

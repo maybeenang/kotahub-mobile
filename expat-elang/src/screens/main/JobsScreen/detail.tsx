@@ -5,7 +5,6 @@ import {
   StyleSheet,
   SafeAreaView,
   ScrollView,
-  Image,
   ActivityIndicator,
   StatusBar,
   TouchableOpacity,
@@ -17,7 +16,6 @@ import {RootStackParamList} from '../../../navigation/types';
 import Icon from '@react-native-vector-icons/ionicons';
 import COLORS from '../../../constants/colors';
 import {useJobDetailQuery} from '../../../hooks/useJobsQuery';
-import {IMAGE_PLACEHOLDER} from '../../../constants/images';
 import ContentRenderer from '../../../components/common/ContentRenderer';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'JobDetail'>;
@@ -107,26 +105,23 @@ const JobDetailScreen = ({route}: Props) => {
         showsVerticalScrollIndicator={false}>
         {/* Header Info Perusahaan */}
         <View style={styles.companyHeader}>
-          <Image
-            source={{
-              uri: job.logoUrl ?? IMAGE_PLACEHOLDER,
-            }}
-            style={styles.companyLogo}
-            resizeMode="contain"
-          />
           <View style={styles.companyHeaderText}>
             <Text style={styles.jobTitle}>{job.title}</Text>
-            <TouchableOpacity
-              onPress={() => openUrl(job.companyWebsite)}
-              disabled={!job.companyWebsite}>
-              <Text
-                style={[
-                  styles.companyName,
-                  !!job.companyWebsite && styles.companyNameLink,
-                ]}>
-                {job.companyName}
-              </Text>
-            </TouchableOpacity>
+            {job.companyWebsite && (
+              <>
+                <TouchableOpacity
+                  onPress={() => openUrl(job.companyWebsite)}
+                  disabled={!job.companyWebsite}>
+                  <Text
+                    style={[
+                      styles.companyName,
+                      !!job.companyWebsite && styles.companyNameLink,
+                    ]}>
+                    {job.companyName}
+                  </Text>
+                </TouchableOpacity>
+              </>
+            )}
             <Text style={styles.locationText}>
               <Icon
                 name="location-sharp"
@@ -144,7 +139,8 @@ const JobDetailScreen = ({route}: Props) => {
             <Icon name="cash-outline" size={20} color={COLORS.primary} />
             <Text style={styles.detailLabel}>Gaji</Text>
             <Text style={styles.detailValue}>
-              {job.salaryFormatted ?? 'Tidak Disebutkan'}
+              {`${job.salaryFormatted} / ${job.salaryType} ` ??
+                'Tidak Disebutkan'}
             </Text>
           </View>
           <View style={styles.detailItem}>
@@ -176,9 +172,7 @@ const JobDetailScreen = ({route}: Props) => {
         {/* Tentang Perusahaan */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Tentang {job.companyName}</Text>
-          <Text style={styles.descriptionText}>
-            {job.companyDescription || '-'}
-          </Text>
+          <ContentRenderer content={job.companyDescription || '-'} />
           <InfoRow
             iconName="globe-outline"
             label="Website"

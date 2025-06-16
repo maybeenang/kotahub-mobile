@@ -3,9 +3,8 @@ import StyledText from '../../common/StyledText';
 import StyledButton from '../../common/StyledButton';
 import COLORS from '../../../constants/colors';
 import {UseMutationResult} from '@tanstack/react-query';
-import {ActivityIndicator, Alert, StyleSheet, View} from 'react-native';
+import {Alert, StyleSheet} from 'react-native';
 import {AxiosResponse} from 'axios';
-import Icon from '@react-native-vector-icons/ionicons';
 import {useLoadingOverlayStore} from '../../../store/useLoadingOverlayStore';
 
 interface BottomSheetForumProps {
@@ -19,7 +18,7 @@ interface BottomSheetForumProps {
   >;
   handleNavigateDetail: (
     id: string,
-    screen: 'ForumDetail' | 'ForumUpdate',
+    screen: 'ForumDetail' | 'ForumUpdate' | 'ForumReply',
   ) => void;
 }
 
@@ -57,6 +56,18 @@ const BottomSheetForum = ({
           handleNavigateDetail(activeItem.id, 'ForumUpdate');
         }}>
         <StyledText style={styles.secondary}>Edit</StyledText>
+      </StyledButton>
+      <StyledButton
+        variant="secondary"
+        onPress={() => {
+          handleDismissModalPress();
+          if (!activeItem) {
+            return;
+          }
+          // TODO navigate to reply data screen
+          handleNavigateDetail(activeItem.id, 'ForumReply');
+        }}>
+        <StyledText style={styles.secondary}>Reply Data</StyledText>
       </StyledButton>
       <StyledButton
         variant="secondary"

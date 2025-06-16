@@ -80,15 +80,15 @@ export const drawerButtons = (): DrawerItemProps[] => {
     },
   ];
 
-  if (isLoggedIn) {
-    data.unshift({
-      label: 'Ubah Password',
-      icon: 'Password',
-      type: 'drawer',
-      navigateTo: 'ChangePassword',
-      key: 'ChangePassword',
-    });
-  }
+  // if (isLoggedIn) {
+  //   data.unshift({
+  //     label: 'Ubah Password',
+  //     icon: 'Password',
+  //     type: 'drawer',
+  //     navigateTo: 'ChangePassword',
+  //     key: 'ChangePassword',
+  //   });
+  // }
 
   return data;
 };

@@ -4,10 +4,12 @@ import {
   CompanyOptionApiResponse,
   CurrencyOption,
   PaidStatusOption,
+  SalaryTypeOption,
 } from '../types/jobs';
 import {
   fetchCompanyOptions,
   fetchCurrencyOptions,
+  fetchJobsSalaryTypesOptions,
   fetchPaidStatusOptions,
 } from '../services/options/jobOptionService';
 
@@ -42,6 +44,14 @@ export const useCompanyOptions = () => {
   });
 };
 
+export const useSalaryTypeOptions = () => {
+  return useQuery<SalaryTypeOption[], Error>({
+    queryKey: ['jobOptions', 'salaryTypes'],
+    queryFn: fetchJobsSalaryTypesOptions,
+    staleTime: Infinity,
+  });
+};
+
 // Hook untuk Currency
 export const useCurrencyOptions = () => {
   return useQuery<CurrencyOption[], Error>({
@@ -53,19 +63,22 @@ export const useCurrencyOptions = () => {
 
 export const useAllJobOptions = () => {
   const paidStatusQuery = usePaidStatusOptions();
-  const companyQuery = useCompanyOptions();
   const currencyQuery = useCurrencyOptions();
+  const salaryTypeQuery = useSalaryTypeOptions();
 
   return {
     paidStatus: paidStatusQuery.data,
-    companies: companyQuery.data,
     currencies: currencyQuery.data,
+    salaryTypes: salaryTypeQuery.data,
     isLoading:
       paidStatusQuery.isLoading ||
-      companyQuery.isLoading ||
-      currencyQuery.isLoading,
+      currencyQuery.isLoading ||
+      salaryTypeQuery.isLoading,
     isError:
-      paidStatusQuery.isError || companyQuery.isError || currencyQuery.isError,
-    error: paidStatusQuery.error || companyQuery.error || currencyQuery.error,
+      paidStatusQuery.isError ||
+      currencyQuery.isError ||
+      salaryTypeQuery.isError,
+    error:
+      paidStatusQuery.error || currencyQuery.error || salaryTypeQuery.error,
   };
 };

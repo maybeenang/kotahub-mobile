@@ -19,6 +19,7 @@ interface FormPhoneInputProps<T extends FieldValues> extends TextInputProps {
   error?: string;
   isDisabled?: boolean;
   placeholder?: string;
+  countryCode?: string; // Optional country code prop
 }
 
 const FormPhoneInput = <T extends FieldValues>({
@@ -29,6 +30,7 @@ const FormPhoneInput = <T extends FieldValues>({
   error,
   isDisabled,
   placeholder = 'Enter phone number',
+  countryCode,
   ...props
 }: FormPhoneInputProps<T>) => {
   return (
@@ -40,7 +42,7 @@ const FormPhoneInput = <T extends FieldValues>({
         rules={rules}
         render={({field: {onChange, value}}) => (
           <View style={styles.inputContainer}>
-            <Text style={styles.prefix}>+</Text>
+            <Text style={styles.prefix}>+{countryCode}</Text>
             <TextInput
               style={[
                 styles.input,
@@ -109,4 +111,5 @@ const styles = StyleSheet.create({
   },
 });
 
-export default FormPhoneInput; 
+export default FormPhoneInput;
+

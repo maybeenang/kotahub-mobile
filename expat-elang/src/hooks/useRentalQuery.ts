@@ -16,6 +16,7 @@ import {
   getImageRentalThumbnail,
   getIsMineRental,
   mapRentalTypeToLabel,
+  toggleRentalDraft,
   updateRental,
 } from '../services/rentalService';
 import type {
@@ -33,6 +34,7 @@ import NUMBER from '../constants/number';
 import axios from 'axios';
 import {IMAGE_PLACEHOLDER} from '../constants/images';
 import {queryKeys} from '../services/queryKeys';
+import {useAuthStore} from '../store/useAuthStore';
 
 export const RECOMMENDATION_CATEGORY: RentalCategory = {
   value: 'all',
@@ -45,18 +47,20 @@ export const MY_RENTAL_CATEGORY: RentalCategory = {
 };
 
 export const useRentalCategoriesQuery = () => {
-  //const isLoggedIn = useAuthStore.getState().isLoggedIn;
+  const isLoggedIn = useAuthStore.getState().isLoggedIn;
 
   return useQuery<RentalCategory[], Error, RentalCategory[]>({
     queryKey: queryKeys.rentalKeys.categories(),
     queryFn: fetchRentalCategoriesApi,
     staleTime: Infinity,
     select: data => {
-      //if (isLoggedIn) {
-      //  return [MY_RENTAL_CATEGORY, ...data];
-      //}
+      const datas = [...data];
+      datas.unshift(RECOMMENDATION_CATEGORY);
+      if (isLoggedIn) {
+        datas.unshift(MY_RENTAL_CATEGORY);
+      }
 
-      return [RECOMMENDATION_CATEGORY, ...data];
+      return datas;
     },
   });
 };
@@ -94,6 +98,7 @@ export const useRentalItemsInfinite = (filter: RentalFilterParams) => {
             typeLabel: mapRentalTypeToLabel(item.type),
             slug: item.rent_slug,
             isMine: getIsMineRental(item),
+            isDraft: item.is_draft === '1' ? true : false,
           });
         });
       });
@@ -191,6 +196,7 @@ export const useRentalDetailQuery = (rentalId: string) => {
         state: data.rent_state,
         zip: data.rent_zip,
         featuresInRoom: featureInRoom,
+        isDraft: data.is_draft === '1' ? true : false,
       };
     },
   });
@@ -274,6 +280,31 @@ export const useRentalUpdateMutation = () => {
     },
     onError: error => {
       console.error('Error updating rental:', error);
+    },
+  });
+};
+
+export const useRentalToggleDraftMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: toggleRentalDraft,
+    onSuccess: async (_, variables) => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.rentalKeys.all,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.rentalKeys.items(MY_RENTAL_CATEGORY.value),
+        }),
+
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.rentalKeys.detail(variables.rentalId),
+        }),
+      ]);
+    },
+    onError: error => {
+      console.error('Error toggling draft status:', error);
     },
   });
 };

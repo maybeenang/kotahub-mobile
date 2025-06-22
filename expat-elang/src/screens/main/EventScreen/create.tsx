@@ -427,7 +427,7 @@ const EventsCreateScreen = ({navigation}: EventsCreateScreenProps) => {
               label="Kapasitas Maksimal"
               rules={{
                 pattern: {
-                  value: /^[1-9]\d*$/,
+                  value: /^[0-9]\d*$/,
                   message: 'Kapasitas harus berupa angka positif',
                 },
               }}

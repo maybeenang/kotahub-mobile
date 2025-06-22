@@ -65,6 +65,7 @@ export interface RentalItemApi {
   image_feature: RentalImageFeature | null;
   image_lists: any[];
   saved: boolean;
+  is_draft: string | null; // Nullable boolean
 }
 
 export interface RentalListApiResponse {
@@ -86,6 +87,7 @@ export interface ProcessedRentalItem {
   typeLabel: string;
   slug: string;
   isMine: boolean;
+  isDraft?: boolean | null;
 }
 
 export interface RentalDetailApiResponse {
@@ -116,6 +118,7 @@ export interface ProcessedRentalDetail {
   state: string;
   zip: string;
   featuresInRoom?: RentalDetailsFeature[] | null;
+  isDraft?: boolean | null;
 }
 
 export interface RentalOptionApiResponse<T> {

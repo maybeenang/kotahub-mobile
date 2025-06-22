@@ -31,6 +31,7 @@ import {
 } from '../../../../hooks/useProfileQuery';
 import {useLoadingOverlayStore} from '../../../../store/useLoadingOverlayStore';
 import {UpdateProfilePayload} from '../../../../types/profile';
+import FormPhoneInput from '../../../../components/common/FormPhoneInput';
 
 interface EditProfileFormData {
   name: string;
@@ -246,24 +247,14 @@ const EditProfileScreen = ({navigation}: EditProfileScreenProps) => {
 
           {/* Input Nomor Telepon */}
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Nomor Telepon</Text>
-            <Controller
+            <FormPhoneInput
               control={control}
               name="phone"
-              render={({field: {onChange, onBlur, value}}) => (
-                <TextInput
-                  style={[styles.input, errors.phone && styles.inputError]}
-                  value={value}
-                  onChangeText={text => onChange(text)}
-                  onBlur={onBlur}
-                  placeholder="Masukkan nomor telepon"
-                  placeholderTextColor={COLORS.greyDark}
-                  keyboardType="phone-pad"
-                  editable={!mutation.isPending}
-                />
-              )}
+              label="Nomor Telepon"
+              rules={{required: 'Nomor telepon tidak boleh kosong'}}
+              error={errors.phone?.message}
+              isDisabled={mutation.isPending}
             />
-            <ErrorLabel error={errors.phone?.message} />
           </View>
         </View>
       </ScrollView>

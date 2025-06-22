@@ -261,9 +261,6 @@ const RentalsUpdateScreen = ({navigation, route}: RentalsUpdateScreenProps) => {
     typeDetails2Options,
   ]);
 
-  const formatSimpleDateForAPI = (date: Date): string =>
-    format(date, 'yyyy-MM-dd');
-
   const onSubmit: SubmitHandler<UpdateRentalFormData> = async data => {
     if (!data.kt_details || data.kt_details.length === 0) {
       Alert.alert('Error', 'Harap tambahkan minimal satu detail.');
@@ -535,7 +532,6 @@ const RentalsUpdateScreen = ({navigation, route}: RentalsUpdateScreenProps) => {
               label="Harga Sewa (per satuan waktu) *"
               rules={{
                 required: 'Harga sewa harus diisi',
-                pattern: {value: /^\d+$/, message: 'Harga harus angka'},
               }}
               error={errors.price?.message}
               isDisabled={updateMutation.isPending}

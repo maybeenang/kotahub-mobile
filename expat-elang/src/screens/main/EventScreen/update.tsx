@@ -530,7 +530,7 @@ const EventUpdateScreen = ({navigation, route}: EventUpdateScreenProps) => {
               label="Maximum Capacity"
               rules={{
                 pattern: {
-                  value: /^[1-9]\d*$/,
+                  value: /^[0-9]\d*$/,
                   message: 'Capacity must be a positive number',
                 },
               }}

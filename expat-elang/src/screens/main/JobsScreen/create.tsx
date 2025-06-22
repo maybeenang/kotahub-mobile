@@ -27,6 +27,7 @@ import SubmitButton from '../../../components/common/SubmitButton';
 import NominatimPlacesInput from '../../../components/common/NominatimPlacesInput';
 import RichTextEditor from '../../../components/common/RichTextEditor';
 import FormPhoneInput from '../../../components/common/FormPhoneInput';
+import FormPriceInput from '../../../components/common/FormPriceInput';
 
 interface JobsCreateScreenProps
   extends NativeStackScreenProps<RootStackParamList, 'JobCreate'> {}
@@ -193,7 +194,8 @@ const JobsCreateScreen = ({navigation}: JobsCreateScreenProps) => {
                 <View style={styles.salaryRow}>
                   {/* Salary Range Start */}
                   <View style={[styles.inputGroup, styles.salaryRange]}>
-                    <FormInput
+                    <FormPriceInput
+                      currencySymbol={watch('salary_currency')}
                       control={control}
                       name="salary_range_start"
                       label="Gaji Mulai"
@@ -206,7 +208,8 @@ const JobsCreateScreen = ({navigation}: JobsCreateScreenProps) => {
                   </View>
                   {/* Salary Range End */}
                   <View style={[styles.inputGroup, styles.salaryRange]}>
-                    <FormInput
+                    <FormPriceInput
+                      currencySymbol={watch('salary_currency')}
                       control={control}
                       name="salary_range_end"
                       label="Gaji Akhir"
@@ -358,7 +361,6 @@ const JobsCreateScreen = ({navigation}: JobsCreateScreenProps) => {
               rules={{required: 'Kontak telepon harus diisi'}}
               error={errors.contact_info_phone?.message}
               isDisabled={mutation.isPending}
-              placeholder="Contoh: 628123456789"
             />
 
             <FormInput

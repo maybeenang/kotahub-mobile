@@ -195,10 +195,18 @@ export const useJobUpdateMutation = () => {
 
   return useMutation({
     mutationFn: (payload: UpdateJobPayload) => adminUpdateJobApi(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.jobKeys.items('', '', MY_JOBS_CATEGORY.id),
-      });
+    onSuccess: async (_, variable) => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.jobKeys.all,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.jobKeys.items('', '', MY_JOBS_CATEGORY.id),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.jobKeys.detailUnprocessed(variable.id),
+        }),
+      ]);
     },
     onError: (error: Error) => {
       if (error instanceof AxiosError && error.response) {

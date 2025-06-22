@@ -16,6 +16,7 @@ import {Controller, useForm} from 'react-hook-form';
 import {ForumReplyPayload} from '../../../types/forum';
 import {ActivityIndicator} from 'react-native';
 import {launchImageLibrary} from 'react-native-image-picker';
+import ErrorLabel from '../../common/ErrorLabel';
 
 interface Props {
   forumId?: string;
@@ -36,7 +37,14 @@ interface FormData {
 
 const ForumReplyInput = (props: Props) => {
   const mutation = useForumReplyMutation();
-  const {control, handleSubmit, reset, setValue, watch} = useForm<FormData>({
+  const {
+    control,
+    handleSubmit,
+    reset,
+    setValue,
+    watch,
+    formState: {errors},
+  } = useForm<FormData>({
     defaultValues: {
       reply_content: '',
       localImages: [],
@@ -154,16 +162,18 @@ const ForumReplyInput = (props: Props) => {
                 required: 'Balasan tidak boleh kosong',
               }}
               render={({field: {onChange, onBlur, value}}) => (
-                <TextInput
-                  style={styles.input}
-                  cursorColor={COLORS.primary}
-                  placeholder="Tulis balasan..."
-                  placeholderTextColor={COLORS.greyMedium}
-                  multiline
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                />
+                <>
+                  <TextInput
+                    style={styles.input}
+                    cursorColor={COLORS.primary}
+                    placeholder="Tulis balasan..."
+                    placeholderTextColor={COLORS.greyMedium}
+                    multiline
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                  />
+                </>
               )}
             />
             <TouchableOpacity
@@ -205,6 +215,8 @@ const ForumReplyInput = (props: Props) => {
           </TouchableOpacity>
         </View>
       </View>
+
+      <ErrorLabel error={errors.reply_content?.message} />
 
       {/* Image Preview Section */}
       {selectedImages.length > 0 && (

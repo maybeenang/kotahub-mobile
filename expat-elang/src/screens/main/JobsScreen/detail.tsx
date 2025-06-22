@@ -139,8 +139,9 @@ const JobDetailScreen = ({route}: Props) => {
             <Icon name="cash-outline" size={20} color={COLORS.primary} />
             <Text style={styles.detailLabel}>Gaji</Text>
             <Text style={styles.detailValue}>
-              {`${job.salaryFormatted} / ${job.salaryType} ` ??
-                'Tidak Disebutkan'}
+              {job.salaryFormatted
+                ? `${job.salaryFormatted} / ${job.salaryType} `
+                : 'Tidak Disebutkan'}
             </Text>
           </View>
           <View style={styles.detailItem}>

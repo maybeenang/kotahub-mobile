@@ -34,6 +34,7 @@ import {
   useRentalCategoriesQuery,
   useRentalDeleteMutation,
   useRentalItemsInfinite,
+  useRentalToggleDraftMutation,
 } from '../../../hooks/useRentalQuery';
 import COLORS from '../../../constants/colors';
 import LoadingScreen, {LoadingFooter} from '../../LoadingScreen';
@@ -65,6 +66,8 @@ const ExploreScreen = ({route}: ExploreScreenProps) => {
     error: errorCategories,
     refetch: refetchCategories, // Tambahkan refetch jika perlu
   } = useRentalCategoriesQuery();
+
+  const toggleDraft = useRentalToggleDraftMutation();
 
   const [activeCategory, setActiveCategory] = useState<RentalCategory | null>(
     null,
@@ -170,18 +173,41 @@ const ExploreScreen = ({route}: ExploreScreenProps) => {
         disabled: deleteMutation.isPending, // Disable tombol saat proses hapus
       },
       {
-        label: 'Draft',
+        label: selectedRental.isDraft ? 'Publish' : 'Draft',
         variant: 'secondary',
-        onPress: () => {
-          Alert.alert(
-            'Fitur Draft',
-            'Fitur draft belum tersedia saat ini. (di Postman belum ada)',
-            [{text: 'OK', style: 'cancel'}],
-          );
+        onPress: async () => {
+          if (toggleDraft.isPending) {
+            return;
+          }
+
+          show(); // Tampilkan loading
+          try {
+            await toggleDraft.mutateAsync({
+              rentalId: selectedRental.id,
+              isDraft: !selectedRental.isDraft, // Toggle draft status
+            });
+            Alert.alert(
+              'Sukses',
+              `Rental "${selectedRental.title}" ${
+                selectedRental.isDraft
+                  ? 'dipublikasikan'
+                  : 'disimpan sebagai draft'
+              }.`,
+            );
+            bottomSheetModalRef.current?.dismiss();
+          } catch (error: any) {
+            console.error('Toggle draft error:', error);
+            Alert.alert(
+              'Error',
+              error?.message || 'Gagal mengubah status draft rental.',
+            );
+          } finally {
+            hide();
+          }
         },
       },
     ];
-  }, [selectedRental, navigation, deleteMutation, show, hide]);
+  }, [selectedRental, navigation, deleteMutation, show, hide, toggleDraft]);
 
   useLayoutEffect(() => {
     navigation.setOptions({

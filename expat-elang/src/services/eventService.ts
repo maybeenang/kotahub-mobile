@@ -267,6 +267,10 @@ export const adminCreateEventApi = (
 
     // Append each field to the FormData object
     Object.entries(payload).forEach(([key, value]) => {
+      if (!value && value !== 0) {
+        return;
+      }
+
       if (key === 'file' && Array.isArray(value)) {
         // Handle file array
         value.forEach(file => {
@@ -348,6 +352,9 @@ export const adminUpdateEventApi = async (
 
     // Append each field to the FormData Object
     Object.entries(payload).forEach(([key, value]) => {
+      if (!value && value !== 0) {
+        return;
+      }
       if (key === 'file' && Array.isArray(value)) {
         // Handle file array
         value.forEach(file => {
@@ -363,9 +370,6 @@ export const adminUpdateEventApi = async (
         value.forEach(title => {
           formdata.append('image_alt[]', title);
         });
-      } else if (key === 'organizer_phone' && value) {
-        // Hapus awalan +1 dari nomor telepon
-        formdata.append(key, value.replace('+1', ''));
       } else {
         formdata.append(key, value);
       }
@@ -379,6 +383,7 @@ export const adminUpdateEventApi = async (
         }),
       );
     }
+    console.log('FormData:', formdata);
 
     return apiClient.post(EVENT_UPDATE_ENDPOINT, formdata, {
       headers: {'Content-Type': 'multipart/form-data'},

@@ -6,6 +6,8 @@ import {
   RENTAL_ADMIN_CREATE_ENDPOINT,
   RENTAL_ADMIN_ENDPOINT,
   RENTAL_ADMIN_UPDATE_ENDPOINT,
+  RENTAL_ADMIN_DRAFT_ENDPOINT,
+  RENTAL_ADMIN_PUBLISH_ENDPOINT,
 } from '../constants/api';
 import type {
   CreateRentalFormData,
@@ -105,7 +107,7 @@ export const fetchRentalItemsApi = async (
 };
 
 export const formatPrice = (price: string | number, type: string): string[] => {
-  const num = typeof price === 'string' ? parseInt(price, 10) : price;
+  const num = typeof price === 'string' ? parseFloat(price) : price;
   if (isNaN(num)) {
     return [
       '$0 ',
@@ -119,13 +121,17 @@ export const formatPrice = (price: string | number, type: string): string[] => {
     ];
   }
 
-  let formattedNum = '-';
-  if (num >= 1000000) {
-    formattedNum = `$${(num / 1000000).toFixed(num % 1000000 !== 0 ? 1 : 0)}M `;
-  } else if (num >= 1000) {
-    formattedNum = `$${(num / 1000).toFixed(num % 1000 !== 0 ? 1 : 0)}K `;
+  let formattedNum = `$${num}`;
+  // Format angka dengan koma sebagai pemisah ribuan
+  formattedNum = formattedNum.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  // berikan default dua 0 dibelakang koma jika angka tidak memiliki desimal
+  if (!formattedNum.includes('.')) {
+    formattedNum += '.00';
   } else {
-    formattedNum = `$${num} `;
+    const parts = formattedNum.split('.');
+    if (parts[1].length < 2) {
+      formattedNum += '0'; // Tambahkan nol jika hanya ada satu digit desimal
+    }
   }
 
   let priceType = '';
@@ -169,16 +175,21 @@ export const mapRentalTypeToLabel = (typeValue: string): string => {
 export const fetchRentalDetailApi = async (
   rentalId: string,
 ): Promise<RentalItemApi> => {
+  const isLoggedIn = useAuthStore.getState().isLoggedIn;
+
+  let endpoint = RENTAL_ENDPOINT;
+
+  if (isLoggedIn) {
+    endpoint = RENTAL_ADMIN_ENDPOINT; // Gunakan endpoint admin jika login
+  }
+
   try {
     // Kirim ID sebagai query parameter
-    const response = await apiClient.get<RentalDetailApiResponse>(
-      RENTAL_ENDPOINT,
-      {
-        params: {id: rentalId},
-      },
-    );
+    const response = await apiClient.get<RentalDetailApiResponse>(endpoint, {
+      params: {id: rentalId},
+    });
 
-    if (response.data && response.data.status === 200 && response.data.data) {
+    if (response.data && response.data.data) {
       return response.data.data;
     } else {
       throw new Error(
@@ -186,6 +197,7 @@ export const fetchRentalDetailApi = async (
       );
     }
   } catch (error) {
+    console.error('Error fetching rental detail:', error);
     if (axios.isAxiosError(error) && error.response) {
       throw new Error(
         error.response.data?.message || 'Failed to fetch rental detail',
@@ -356,6 +368,24 @@ export const updateRental = async (
     },
   );
   return response.data;
+};
+
+export const toggleRentalDraft = async ({
+  rentalId,
+  isDraft,
+}: {
+  rentalId: string;
+  isDraft: boolean;
+}): Promise<AxiosResponse> => {
+  let endpoint = RENTAL_ADMIN_DRAFT_ENDPOINT;
+
+  if (!isDraft) {
+    endpoint = RENTAL_ADMIN_PUBLISH_ENDPOINT; // Gunakan endpoint update jika ingin publish
+  }
+
+  return apiClient.post(endpoint, {
+    id: rentalId,
+  });
 };
 
 export const getImageRentalThumbnail = (item: RentalItemApi): string | null => {

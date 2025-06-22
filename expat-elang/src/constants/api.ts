@@ -21,6 +21,8 @@ export const RENTAL_ADMIN_ENDPOINT = '/admin_rental';
 export const RENTAL_ADMIN_CREATE_ENDPOINT = '/admin_rental/create';
 export const RENTAL_ADMIN_UPDATE_ENDPOINT = '/admin_rental/update';
 export const RENTAL_ADMIN_OPTION_ENDPOINT = '/admin_rental/data_option';
+export const RENTAL_ADMIN_DRAFT_ENDPOINT = '/admin_rental/draft';
+export const RENTAL_ADMIN_PUBLISH_ENDPOINT = '/admin_rental/publish';
 export const DEFAULT_RENTAL_LIMIT = 6;
 
 export const EVENT_CATEGORIES_ENDPOINT = '/events/categories';

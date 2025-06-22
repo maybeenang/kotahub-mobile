@@ -11,27 +11,30 @@ import {
 import Icon from '@react-native-vector-icons/ionicons';
 import COLORS from '../../constants/colors';
 import HeaderSection from './HeaderSection';
-import {useRestaurantItemsInfinite} from '../../hooks/useBizQuery';
-import {ProcessedBizItem} from '../../types/biz';
 import StyledText from '../common/StyledText';
+import {useHomeQuery} from '../../hooks/useHomeQuery';
+import {HomeRestaurant} from '../../services/homeService';
 
 const {width} = Dimensions.get('window');
 const cardWidth = width * 0.4;
 
-const renderRestaurantCard = ({item}: {item: ProcessedBizItem}) => (
+const renderRestaurantCard = ({item}: {item: HomeRestaurant}) => (
   <TouchableOpacity
     style={[styles.card, styles.restaurantCard]}
     activeOpacity={0.8}>
-    <Image source={{uri: item.imageUrl}} style={styles.restaurantImage} />
+    <Image
+      source={{uri: item.image_feature?.img_url}}
+      style={styles.restaurantImage}
+    />
     <View style={styles.cardContent}>
       <Text style={styles.restaurantName} numberOfLines={2}>
-        {item.name}
+        {item.biz_name}
       </Text>
       <View>
         <Text style={styles.restaurantLocation}>{item.city}</Text>
         <View style={styles.ratingContainer}>
           <Icon name="star" size={14} color="#FFC107" />
-          <Text style={styles.ratingText}>{item.rating}</Text>
+          <Text style={styles.ratingText}>{item.rating_location}</Text>
         </View>
       </View>
     </View>
@@ -39,7 +42,7 @@ const renderRestaurantCard = ({item}: {item: ProcessedBizItem}) => (
 );
 
 const RestaurantList = () => {
-  const {data, error, isLoading} = useRestaurantItemsInfinite({});
+  const {data, error, isLoading} = useHomeQuery();
 
   if (isLoading) {
     return (
@@ -88,7 +91,7 @@ const RestaurantList = () => {
       />
       <FlatList
         horizontal
-        data={data}
+        data={data?.lists_restaurants}
         renderItem={renderRestaurantCard}
         keyExtractor={item => item.id}
         showsHorizontalScrollIndicator={false}

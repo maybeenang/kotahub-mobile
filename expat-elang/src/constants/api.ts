@@ -64,3 +64,5 @@ export const BIZ_RESTAURANT_CATEGORY_NAME = 'RESTAURANT';
 export const BIZ_LAWYER_CATEGORY_NAME = 'LAYWER';
 
 export const MY_BIZ_ENDPOINT = '/my_profile/my_biz';
+
+export const HOME_ENDPOINT = '/home';

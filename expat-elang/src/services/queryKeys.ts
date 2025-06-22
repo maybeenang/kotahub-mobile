@@ -112,4 +112,9 @@ export const queryKeys = {
   profile: {
     all: ['profile'] as const,
   },
+
+  home: {
+    all: ['home'] as const,
+    data: () => [...queryKeys.home.all, 'data'] as const,
+  },
 };

@@ -13,11 +13,12 @@ import ForumTopicList from '../../../components/home/ForumTopicList';
 import EventList from '../../../components/home/EventList';
 import RestaurantList from '../../../components/home/RestaurantList';
 import LawyerList from '../../../components/home/LawyerList';
-import ErrorBoundary from '../../../components/common/ErrorBoundary';
 import {
   useRestaurantItemsInfinite,
   useLawyerItemsInfinite,
 } from '../../../hooks/useBizQuery';
+import JobList from '../../../components/home/JobList';
+import BlogList from '../../../components/home/BlogList';
 
 const HomeScreen = () => {
   const [refreshing, setRefreshing] = React.useState(false);
@@ -45,24 +46,24 @@ const HomeScreen = () => {
   const memoizedForumTopicList = useMemo(() => <ForumTopicList />, []);
 
   return (
-    <ErrorBoundary>
-      <SafeAreaView style={styles.safeArea}>
-        <StatusBar barStyle="dark-content" backgroundColor={COLORS.greyLight} />
-        <ScrollView
-          style={styles.container}
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-          }>
-          {memoizedHomeMenuList}
-          {memoizedHomeBannerList}
-          {memoizedEventList}
-          {memoizedForumTopicList}
-          <RestaurantList />
-          <LawyerList />
-        </ScrollView>
-      </SafeAreaView>
-    </ErrorBoundary>
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar barStyle="dark-content" backgroundColor={COLORS.greyLight} />
+      <ScrollView
+        style={styles.container}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }>
+        {memoizedHomeMenuList}
+        {memoizedHomeBannerList}
+        {memoizedEventList}
+        {memoizedForumTopicList}
+        <JobList />
+        <RestaurantList />
+        <LawyerList />
+        <BlogList />
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 

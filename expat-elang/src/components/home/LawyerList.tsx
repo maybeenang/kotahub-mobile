@@ -6,13 +6,14 @@ import {
   StyleSheet,
   FlatList,
   Dimensions,
+  Text,
 } from 'react-native';
 import Icon from '@react-native-vector-icons/ionicons';
 import COLORS from '../../constants/colors';
 import HeaderSection from './HeaderSection';
 import StyledText from '../common/StyledText';
-import {ProcessedBizItem} from '../../types/biz';
-import {useLawyerItemsInfinite} from '../../hooks/useBizQuery';
+import {HomeRestaurant} from '../../services/homeService';
+import {useHomeQuery} from '../../hooks/useHomeQuery';
 
 const {width} = Dimensions.get('window');
 
@@ -20,35 +21,33 @@ const NUM_COLUMNS = 2;
 const ITEM_MARGIN = 8;
 const ITEM_WIDTH = (width - ITEM_MARGIN * (NUM_COLUMNS + 1)) / NUM_COLUMNS;
 
-const renderLawyerCard = ({item}: {item: ProcessedBizItem}) => (
+const renderLawyerCard = ({item}: {item: HomeRestaurant}) => (
   <TouchableOpacity
     style={[styles.card, styles.lawyerCard]}
     activeOpacity={0.8}>
-    <Image source={{uri: item.imageUrl}} style={styles.lawyerImage} />
+    <Image
+      source={{uri: item?.image_feature?.img_url}}
+      style={styles.lawyerImage}
+    />
     <View style={styles.cardContent}>
       <View>
         <StyledText style={styles.lawyerName} numberOfLines={2}>
-          {item.name}
+          {item.biz_name}
         </StyledText>
-        <StyledText style={styles.specializationLabel}>Spesialisasi</StyledText>
         <StyledText style={styles.specializationText} numberOfLines={4}>
-          {item.state}
+          {item.city}
         </StyledText>
       </View>
-      <View style={styles.experienceContainer}>
-        <Icon name="briefcase-outline" size={14} color={COLORS.textSecondary} />
-        {/*
-        <StyledText style={styles.experienceText}>
-          Lebih dari {item.experience.split(' ')[2]} tahun
-        </StyledText>
-        */}
+      <View style={styles.ratingContainer}>
+        <Icon name="star" size={14} color="#FFC107" />
+        <Text style={styles.ratingText}>{item.rating_location}</Text>
       </View>
     </View>
   </TouchableOpacity>
 );
 
 const LawyerList = () => {
-  const {data: lawyers, isLoading, error} = useLawyerItemsInfinite({});
+  const {data: lawyers, isLoading, error} = useHomeQuery();
 
   if (isLoading) {
     return (
@@ -88,7 +87,7 @@ const LawyerList = () => {
     );
   }
 
-  if (!lawyers || lawyers.length === 0) {
+  if (!lawyers || lawyers.lists_restaurants.length === 0) {
     return (
       <View style={styles.sectionContainer}>
         <HeaderSection
@@ -115,7 +114,7 @@ const LawyerList = () => {
         goto="Lawyers"
       />
       <FlatList
-        data={lawyers}
+        data={lawyers.lists_restaurants.slice(0, 4)}
         scrollEnabled={false}
         renderItem={renderLawyerCard}
         numColumns={2}
@@ -146,7 +145,7 @@ const styles = StyleSheet.create({
   },
   lawyerCard: {
     width: ITEM_WIDTH,
-    minHeight: ITEM_WIDTH * 2,
+    minHeight: ITEM_WIDTH,
     margin: ITEM_MARGIN / 2,
     borderRadius: 12,
     overflow: 'hidden',
@@ -182,6 +181,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   experienceText: {
+    marginLeft: 4,
+    fontSize: 14,
+    color: COLORS.textSecondary,
+  },
+  ratingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  ratingText: {
     marginLeft: 4,
     fontSize: 14,
     color: COLORS.textSecondary,

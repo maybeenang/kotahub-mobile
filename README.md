@@ -1,37 +1,37 @@
 # expat-app
 
-Repository monorepo aplikasi Android berbasis **React Native** — berisi kode aplikasi (`ARSIP/`, nama paket `demical3`) dan pipeline CI/CD GitHub Actions untuk build & release APK otomatis.
+A monorepo for an Android application based on **React Native**, containing the app source (`ARSIP/`, package name `demical3`) and GitHub Actions pipelines for automated APK build and release.
 
-> **Catatan struktur:** seluruh kode sumber berada di dalam folder `ARSIP/` (arsip aplikasi React Native 0.78), sedangkan workflow CI di root mereferensikan folder `expat-elang/`. Struktur ini mengindikasikan repo sedang dalam tahap reorganisasi.
+> **Structure note:** all source code currently lives under the `ARSIP/` folder (an archived React Native 0.78 app), while the CI workflows at the root reference an `expat-elang/` folder. The repository appears to be mid-reorganization.
 
-## Fitur Aplikasi (dari dependensi)
+## App Features (from dependencies)
 
-- UI: React Native Paper, bottom sheet, drawer + stack navigation
-- Grafik: react-native-chart-kit + SVG
-- File: pembuka file & penyimpanan (file-viewer, react-native-fs)
-- Form: date picker, datetime picker, picker
-- Persistensi: async-storage
+- UI: React Native Paper, bottom sheets, drawer + stack navigation
+- Charts: react-native-chart-kit + SVG
+- Files: file viewer and storage access (file-viewer, react-native-fs)
+- Forms: date picker, datetime picker, picker
+- Persistence: async-storage
 
 ## CI/CD
 
-Dua workflow GitHub Actions tersedia:
+Two GitHub Actions workflows are available:
 
-- `android-build.yml` — **Android Build and Release**: trigger pada push ke `main` (path `expat-elang/**`) atau manual; setup Node 18 + Yarn, JDK 17 (Temurin), cache Gradle, build & release APK
-- `sirs_erm-android-build.yml` — varian build untuk aplikasi SIRS/ERM
+- `android-build.yml`, **Android Build and Release**: triggers on push to `main` (path `expat-elang/**`) or manually; sets up Node 18 + Yarn, JDK 17 (Temurin), Gradle caching, then builds and releases the APK
+- `sirs_erm-android-build.yml`, a build variant for a SIRS/ERM app
 
-## Prasyarat
+## Prerequisites
 
 - Node.js 18.x
 - Yarn
-- JDK 17 (untuk build lokal)
+- JDK 17 (for local builds)
 
-## Instalasi & Menjalankan (lokal, dari `ARSIP/`)
+## Installation and Running (locally, from `ARSIP/`)
 
 ```bash
 cd ARSIP
 yarn install
 yarn start          # metro bundler
-yarn android        # build & install ke device/emulator
+yarn android        # build and install to device/emulator
 ```
 
 ## Testing
@@ -41,6 +41,6 @@ cd ARSIP
 yarn test           # jest
 ```
 
-## Lisensi
+## License
 
-Private — tidak ada lisensi yang dideklarasikan.
+Private; no license declared.

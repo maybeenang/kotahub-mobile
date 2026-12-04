@@ -1,52 +1,161 @@
-# expat-app
+# Expat Elang Mobile App
 
-A monorepo containing four React Native (TypeScript) Android/iOS mobile applications and GitHub Actions Android APK build workflows.
+Aplikasi mobile untuk platform Expat Elang yang dibangun menggunakan React Native.
 
-## Workspaces
+## 🚀 Prasyarat
 
-| Directory | App / Package | Stack | Purpose |
-|---|---|---|---|
-| `expat-elang/` | `satuexpat` (`0.0.13`) | React Native `0.79.1`, React 19, TypeScript, React Navigation v7, TanStack Query, Zustand, `react-native-config`, `react-native-encrypted-storage` | Expat community & directory app (home feed, blogs, rentals/explore, forum with replies, events, jobs, restaurant & lawyer directories, gallery, chat UI, and auth) |
-| `CPDEV/` | `cpportal` (`0.0.1`) | React Native `0.79.2`, React 19, TypeScript, React Navigation v7, TanStack Query, Zustand, `react-native-signature-canvas` | Crew & contract management portal (`AdminCrews`, `AdminAssigned`, contracts, contact results, digital signature capture) |
-| `sirs_erm/` | `sirs_erm` (`0.0.5`) | React Native `0.79.2`, React 19, TypeScript, React Navigation v7, TanStack Query, Zustand, `react-native-paper`, `react-native-chart-kit` | Hospital SIRS/ERM analytics client (`SepTerbuat` charts & filters) |
-| `ARSIP/` | `demical3` (`0.78.0`) | React Native `0.78.0`, React 19, TypeScript, React Navigation v7, `react-native-paper`, `react-native-chart-kit`, `react-native-fs` | Archived hospital SIRS reporting app (Kemenkes RL 3.1–5.3, outpatient/inpatient, radiology, lab, and bed reporting modules) |
+Sebelum memulai, pastikan Anda telah menginstal:
 
-## Environment Configuration
+- **Node.js** (versi LTS terbaru)
+- **Java Development Kit (JDK)** versi 17 atau lebih baru
+- **Android Studio** dengan:
+  - Android SDK
+  - Android SDK Platform-Tools
+  - Android SDK Build-Tools
+- **Konfigurasi Environment Variables**:
+  - `ANDROID_HOME`: Path ke Android SDK
+  - `PATH`: Tambahkan path ke platform-tools dan tools
 
-Committed `.env.development` and `.env.production` files with environment credentials have been removed. Copy the workspace `.env.example` before running or building locally:
+## 📦 Instalasi
 
-```bash
-cp expat-elang/.env.example expat-elang/.env.development
-cp sirs_erm/.env.example sirs_erm/.env.development
-cp CPDEV/.env.example CPDEV/.env
-```
+1. Clone repository ini
+2. Salin template environment lokal:
+   ```bash
+   cp .env.example .env.development
+   cp .env.example .env.production
+   ```
+   Lalu isi `API_BASE_URL`, `APP_ENVIRONMENT`, `API_KEY_USERNAME`, dan `API_KEY_PASSWORD`.
+3. Install dependencies:
+   ```bash
+   yarn install
+   # atau
+   npm install
+   ```
+4. (Opsional) Install assets dan font:
+   ```bash
+   npx react-native-asset
+   ```
 
-Fill in `API_BASE_URL`, `APP_ENVIRONMENT`, and (for `expat-elang`) `API_KEY_USERNAME` / `API_KEY_PASSWORD` locally.
+## 🏃‍♂️ Menjalankan Aplikasi
 
-## Running Locally (`expat-elang` example)
+### Development Mode
 
-Prerequisites: Node.js 18+, Yarn, and Android Studio / JDK 17 (or Xcode on macOS).
+1. Pastikan device Android atau emulator sudah terhubung
+2. Buka terminal pertama dan jalankan Metro bundler:
+   ```bash
+   yarn start
+   # atau
+   npm start
+   ```
+3. Buka terminal kedua dan pilih salah satu perintah berikut:
 
-```bash
-cd expat-elang
-yarn install
-yarn start
-yarn android:dev
-```
+   **Development Environment:**
+   ```bash
+   yarn android:dev
+   # atau
+   npm run android:dev
+   ```
 
-## Testing & Linting
+   **Production Environment:**
+   ```bash
+   yarn android:prod
+   # atau
+   npm run android:prod
+   ```
 
-```bash
-cd expat-elang
-yarn lint
-yarn test
-```
+   **Default Environment:**
+   ```bash
+   yarn android
+   # atau
+   npm run android
+   ```
 
-## CI/CD
+### Build APK
 
-- `.github/workflows/android-build.yml`: Builds dev/prod Android APKs for `expat-elang/**` on push to `main` or manual dispatch (requires environment configuration to be provided in CI before building).
-- `.github/workflows/sirs_erm-android-build.yml`: Builds dev Android APKs for `sirs_erm/**` on push to `main` or manual dispatch.
+#### Development Environment
 
-## License
+1. **Build Debug APK:**
+   ```bash
+   yarn build:android:dev
+   # atau
+   npm run build:android:dev
+   ```
 
-Private; no license declared.
+2. **Build Release APK:**
+   ```bash
+   yarn build:android:dev:apk
+   # atau
+   npm run build:android:dev:apk
+   ```
+
+#### Production Environment
+
+1. **Build Debug APK:**
+   ```bash
+   yarn build:android:prod
+   # atau
+   npm run build:android:prod
+   ```
+
+2. **Build Release APK:**
+    ```bash
+   yarn build:android:prod:apk
+   # atau
+   npm run build:android:prod:apk
+   ```
+
+### Lokasi Output APK
+
+- **Debug APK:**
+  ```
+  android/app/build/outputs/apk/dev/debug/app-dev-debug.apk
+  android/app/build/outputs/apk/prod/debug/app-prod-debug.apk
+  ```
+
+- **Release APK:**
+  ```
+  android/app/build/outputs/apk/dev/release/app-dev-release.apk
+  android/app/build/outputs/apk/prod/release/app-prod-release.apk
+  ```
+
+## 🔧 Script NPM/Yarn
+
+### Development
+- `yarn start` - Menjalankan Metro bundler
+- `yarn android` - Menjalankan aplikasi di Android (default environment)
+- `yarn android:dev` - Menjalankan aplikasi di Android dengan environment development
+- `yarn android:prod` - Menjalankan aplikasi di Android dengan environment production
+- `yarn ios` - Menjalankan aplikasi di iOS (hanya untuk macOS)
+
+### Build
+- `yarn build:android:dev` - Build APK debug untuk environment development
+- `yarn build:android:dev:apk` - Build APK release untuk environment development
+- `yarn build:android:prod` - Build APK debug untuk environment production
+- `yarn build:android:prod:apk` - Build APK release untuk environment production
+
+### Testing & Linting
+- `yarn test` - Menjalankan unit tests dengan Jest
+- `yarn lint` - Menjalankan ESLint untuk code quality check
+
+### Utilitas
+- `yarn log` - Menampilkan log Android untuk debugging
+
+## 📝 Catatan Penting
+
+1. **Environment Files:**
+   - Development: `.env.development` (buat dari `.env.example`)
+   - Production: `.env.production` (buat dari `.env.example`)
+
+2. **Keystore:**
+   - Pastikan file `my-release-key.keystore` ada di folder `android/app/`
+   - Untuk build release, rename file backup:
+     ```bash
+     # Linux/macOS
+     mv android/app/my-release-key.keystore.bak android/app/my-release-key.keystore
+     
+     # Windows (CMD)
+     ren android\app\my-release-key.keystore.bak my-release-key.keystore
+     
+     # Windows (PowerShell)
+     Rename-Item -Path android/app/my-release-key.keystore.bak -NewName my-release-key.keystore
+     ```

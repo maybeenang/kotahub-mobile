@@ -3,8 +3,6 @@ name: Android Build and Release
 on:
   push:
     branches: [main]
-    paths:
-      - "expat-elang/**"
   workflow_dispatch:
 
 jobs:
@@ -25,12 +23,10 @@ jobs:
         with:
           node-version: "18.x"
           cache: "yarn"
-          cache-dependency-path: "expat-elang/yarn.lock"
+          cache-dependency-path: "yarn.lock"
 
       - name: Install Dependencies
-        run: |
-          cd expat-elang
-          yarn install --frozen-lockfile
+        run: yarn install --frozen-lockfile
         continue-on-error: false
 
       - name: Setup Java JDK
@@ -39,7 +35,7 @@ jobs:
           distribution: "temurin"
           java-version: "17"
           cache: "gradle"
-          cache-dependency-path: "expat-elang/android/build.gradle"
+          cache-dependency-path: "android/build.gradle"
 
       - name: Setup Gradle Cache
         uses: actions/cache@v4
@@ -47,20 +43,19 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-            expat-elang/android/.gradle
-          key: ${{ runner.os }}-gradle-${{ hashFiles('expat-elang/**/*.gradle*', 'expat-elang/**/gradle-wrapper.properties') }}
+            android/.gradle
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
           restore-keys: |
             ${{ runner.os }}-gradle-
 
       - name: Make gradlew executable
-        run: chmod +x ./expat-elang/android/gradlew
+        run: chmod +x ./android/gradlew
 
       - name: Copy Keystore
-        run: cp ./expat-elang/android/app/my-release-key.keystore.bak ./expat-elang/android/app/my-release-key.keystore
+        run: cp ./android/app/my-release-key.keystore.bak ./android/app/my-release-key.keystore
 
       - name: Build Development APK
         run: |
-          cd expat-elang
           echo $NODE_ENV
           yarn build:android:dev:apk
         env:
@@ -69,7 +64,6 @@ jobs:
 
       - name: Build Production APK
         run: |
-          cd expat-elang
           echo $NODE_ENV
           yarn build:android:prod:apk
         env:
@@ -86,8 +80,8 @@ jobs:
           name: Release EXPAT ${{ steps.get_datetime.outputs.DATETIME }}
           tag_name: v${{ steps.get_datetime.outputs.DATETIME }}-expat
           files: |
-            expat-elang/android/app/build/outputs/apk/dev/release/*.apk
-            expat-elang/android/app/build/outputs/apk/prod/release/*.apk
+            android/app/build/outputs/apk/dev/release/*.apk
+            android/app/build/outputs/apk/prod/release/*.apk
           generate_release_notes: true
           draft: false
           prerelease: false

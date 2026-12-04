@@ -1,6 +1,6 @@
-# Expat Elang Mobile App
+# KotaHub Mobile App
 
-Aplikasi mobile untuk platform Expat Elang yang dibangun menggunakan React Native.
+Aplikasi mobile komunitas dan direktori kota (KotaHub) yang dibangun menggunakan React Native.
 
 ## 🚀 Prasyarat
 

@@ -136,7 +136,7 @@ const RegisterScreen = ({navigation}: RegisterScreenProps) => {
           {/* --- Header Teks --- */}
           <StyledText style={styles.mainTitle}>Create Your Account</StyledText>
           <StyledText style={styles.subTitle}>
-            Join the expat community
+            Join the local community
           </StyledText>
 
           {/* --- Form Input --- */}

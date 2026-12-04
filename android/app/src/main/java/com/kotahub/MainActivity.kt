@@ -1,4 +1,4 @@
-package com.satuexpat
+package com.kotahub
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
@@ -12,7 +12,7 @@ class MainActivity : ReactActivity() {
    * Returns the name of the main component registered from JavaScript. This is used to schedule
    * rendering of the component.
    */
-  override fun getMainComponentName(): String = "SatuExpat"
+  override fun getMainComponentName(): String = "KotaHub"
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(null)

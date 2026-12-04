@@ -84,9 +84,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.satuexpat"
+    namespace "com.kotahub"
     defaultConfig {
-        applicationId "com.satuexpat"
+        applicationId "com.kotahub"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
@@ -97,15 +97,15 @@ android {
     productFlavors {
         dev {
             dimension "environment"
-            applicationId "com.devsatuexpat"
-            resValue "string", "app_name", "SatuExpat Dev"
-            resValue "string", "build_config_package", "com.satuexpat"
+            applicationId "com.devkotahub"
+            resValue "string", "app_name", "KotaHub Dev"
+            resValue "string", "build_config_package", "com.kotahub"
         }
         prod {
             dimension "environment"
-            applicationId "com.satuexpat"
-            resValue "string", "app_name", "SatuExpat"
-            resValue "string", "build_config_package", "com.satuexpat"
+            applicationId "com.kotahub"
+            resValue "string", "app_name", "KotaHub"
+            resValue "string", "build_config_package", "com.kotahub"
         }
     }
 

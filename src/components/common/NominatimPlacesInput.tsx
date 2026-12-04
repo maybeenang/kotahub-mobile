@@ -231,7 +231,7 @@ const NominatimPlacesInput: React.FC<NominatimPlacesInputProps> = ({
       setIsLoading(true);
 
       // !!! PENTING: Ganti dengan User-Agent Anda yang sebenarnya !!!
-      const userAgent = 'SatuExpat/1.0 (v99@yopmail.com)';
+      const userAgent = 'KotaHub/1.0 (support@kotahub.example)';
       const params = new URLSearchParams({
         q: text,
         format: 'jsonv2',

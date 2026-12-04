@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-android:
-    name: Build Android Expat
+    name: Build Android KotaHub
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -77,8 +77,8 @@ jobs:
       - name: Create Release
         uses: softprops/action-gh-release@v2.2.2
         with:
-          name: Release EXPAT ${{ steps.get_datetime.outputs.DATETIME }}
-          tag_name: v${{ steps.get_datetime.outputs.DATETIME }}-expat
+          name: Release KotaHub ${{ steps.get_datetime.outputs.DATETIME }}
+          tag_name: v${{ steps.get_datetime.outputs.DATETIME }}-kotahub
           files: |
             android/app/build/outputs/apk/dev/release/*.apk
             android/app/build/outputs/apk/prod/release/*.apk

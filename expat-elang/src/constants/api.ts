@@ -1,9 +1,6 @@
 import {ENV} from '../config/env';
 
-// export const API_BASE_URL = 'https://solo.oiffel.com/api';
-// export const API_BASE_URL = 'https://devexpat.oiffel.com/api';
 export const API_BASE_URL = ENV.API_BASE_URL;
-//export const API_BASE_URL = 'https://satuexpat.com/api';
 export const LOGIN_ENDPOINT = '/login';
 export const REFRESH_TOKEN_ENDPOINT = '/login/refresh';
 export const PROFILE_ENDPOINT = '/my_profile';

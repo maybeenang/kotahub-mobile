@@ -1,45 +1,51 @@
 # expat-app
 
-A monorepo for an Android application based on **React Native**, containing the app source (`ARSIP/`, package name `demical3`) and GitHub Actions pipelines for automated APK build and release.
+A monorepo containing four React Native (TypeScript) Android/iOS mobile applications and GitHub Actions Android APK build workflows.
 
-> **Structure note:** all source code currently lives under the `ARSIP/` folder (an archived React Native 0.78 app), while the CI workflows at the root reference an `expat-elang/` folder. The repository appears to be mid-reorganization.
+## Workspaces
 
-## App Features (from dependencies)
+| Directory | App / Package | Stack | Purpose |
+|---|---|---|---|
+| `expat-elang/` | `satuexpat` (`0.0.13`) | React Native `0.79.1`, React 19, TypeScript, React Navigation v7, TanStack Query, Zustand, `react-native-config`, `react-native-encrypted-storage` | Expat community & directory app (home feed, blogs, rentals/explore, forum with replies, events, jobs, restaurant & lawyer directories, gallery, chat UI, and auth) |
+| `CPDEV/` | `cpportal` (`0.0.1`) | React Native `0.79.2`, React 19, TypeScript, React Navigation v7, TanStack Query, Zustand, `react-native-signature-canvas` | Crew & contract management portal (`AdminCrews`, `AdminAssigned`, contracts, contact results, digital signature capture) |
+| `sirs_erm/` | `sirs_erm` (`0.0.5`) | React Native `0.79.2`, React 19, TypeScript, React Navigation v7, TanStack Query, Zustand, `react-native-paper`, `react-native-chart-kit` | Hospital SIRS/ERM analytics client (`SepTerbuat` charts & filters) |
+| `ARSIP/` | `demical3` (`0.78.0`) | React Native `0.78.0`, React 19, TypeScript, React Navigation v7, `react-native-paper`, `react-native-chart-kit`, `react-native-fs` | Archived hospital SIRS reporting app (Kemenkes RL 3.1–5.3, outpatient/inpatient, radiology, lab, and bed reporting modules) |
 
-- UI: React Native Paper, bottom sheets, drawer + stack navigation
-- Charts: react-native-chart-kit + SVG
-- Files: file viewer and storage access (file-viewer, react-native-fs)
-- Forms: date picker, datetime picker, picker
-- Persistence: async-storage
+## Environment Configuration
+
+Committed `.env.development` and `.env.production` files with environment credentials have been removed. Copy the workspace `.env.example` before running or building locally:
+
+```bash
+cp expat-elang/.env.example expat-elang/.env.development
+cp sirs_erm/.env.example sirs_erm/.env.development
+cp CPDEV/.env.example CPDEV/.env
+```
+
+Fill in `API_BASE_URL`, `APP_ENVIRONMENT`, and (for `expat-elang`) `API_KEY_USERNAME` / `API_KEY_PASSWORD` locally.
+
+## Running Locally (`expat-elang` example)
+
+Prerequisites: Node.js 18+, Yarn, and Android Studio / JDK 17 (or Xcode on macOS).
+
+```bash
+cd expat-elang
+yarn install
+yarn start
+yarn android:dev
+```
+
+## Testing & Linting
+
+```bash
+cd expat-elang
+yarn lint
+yarn test
+```
 
 ## CI/CD
 
-Two GitHub Actions workflows are available:
-
-- `android-build.yml`, **Android Build and Release**: triggers on push to `main` (path `expat-elang/**`) or manually; sets up Node 18 + Yarn, JDK 17 (Temurin), Gradle caching, then builds and releases the APK
-- `sirs_erm-android-build.yml`, a build variant for a SIRS/ERM app
-
-## Prerequisites
-
-- Node.js 18.x
-- Yarn
-- JDK 17 (for local builds)
-
-## Installation and Running (locally, from `ARSIP/`)
-
-```bash
-cd ARSIP
-yarn install
-yarn start          # metro bundler
-yarn android        # build and install to device/emulator
-```
-
-## Testing
-
-```bash
-cd ARSIP
-yarn test           # jest
-```
+- `.github/workflows/android-build.yml`: Builds dev/prod Android APKs for `expat-elang/**` on push to `main` or manual dispatch (requires environment configuration to be provided in CI before building).
+- `.github/workflows/sirs_erm-android-build.yml`: Builds dev Android APKs for `sirs_erm/**` on push to `main` or manual dispatch.
 
 ## License
 
